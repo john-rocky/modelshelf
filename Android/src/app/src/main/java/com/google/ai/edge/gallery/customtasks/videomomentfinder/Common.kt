@@ -203,7 +203,7 @@ suspend fun exportVideoClipToMediaStore(
           put(MediaStore.Video.Media.DATE_ADDED, System.currentTimeMillis() / 1000)
           put(MediaStore.Video.Media.DATE_TAKEN, System.currentTimeMillis())
           put(MediaStore.Video.Media.IS_PENDING, 1)
-          put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/AIEdgeGallery")
+          put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/ModelShelf")
         }
 
       val uri = resolver.insert(videoCollection, contentValues) ?: return@withContext false

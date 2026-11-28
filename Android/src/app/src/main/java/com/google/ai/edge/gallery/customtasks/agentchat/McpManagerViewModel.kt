@@ -418,7 +418,7 @@ constructor(
     val client =
       Client(
         clientInfo =
-          Implementation(name = "google-ai-edge-gallery", version = BuildConfig.VERSION_NAME)
+          Implementation(name = "model-shelf", version = BuildConfig.VERSION_NAME)
       )
     // Retrieve authentication details from parameter or DataStore and configure the HTTP transport.
     val resolvedAuth = mcpAuth ?: userDataDataStore.data.first().mcpAuthsMap[url]

@@ -17,6 +17,7 @@
 package com.google.ai.edge.gallery.huggingface
 
 import android.util.Log
+import com.google.ai.edge.gallery.BuildConfig
 import com.google.ai.edge.gallery.data.HuggingFaceUrls
 import com.google.ai.edge.gallery.di.IoDispatcher
 import com.google.ai.edge.gallery.proto.HfModelItemProto
@@ -36,7 +37,7 @@ import kotlinx.coroutines.withContext
 
 private const val TAG = "AGHfApiClient"
 private const val HF_API_BASE_URL = "https://huggingface.co/api"
-private const val USER_AGENT = "AIEdgeGallery/1.0 (Android)"
+internal const val USER_AGENT = "ModelShelf/${BuildConfig.VERSION_NAME} (Android)"
 
 open class HuggingFaceApiClient
 @Inject

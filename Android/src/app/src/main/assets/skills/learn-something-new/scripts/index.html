@@ -141,29 +141,12 @@
           ctx.font = '42px "Google Sans", sans-serif';
           wrapText(ctx, clampedDescription, 120, nextYAfterTopic + 90, 840, 60);
 
-          // Helper to get platform
-          function getPlatform() {
-            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-            if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) return "iOS";
-            if (/android/i.test(userAgent)) return "Android";
-            return "unknown";
-          }
-
-          // Determine URL based on platform
-          const platform = getPlatform();
-          let linkUrl = "https://github.com/google-ai-edge/gallery"; // Fallback
-          if (platform === "iOS") {
-            linkUrl = "https://apps.apple.com/us/app/google-ai-edge-gallery/id6749645337";
-          } else if (platform === "Android") {
-            linkUrl = "https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery";
-          }
-
           // 5. Generate QR Code
           const container = document.getElementById("qrcode-container");
           container.innerHTML = ""; // Clear previous
           try {
             new QRCode(container, {
-              text: linkUrl,
+              text: "https://github.com/john-rocky/modelshelf",
               width: 140,
               height: 140,
               colorDark: "#2D3436",
@@ -202,9 +185,9 @@
             ctx.drawImage(qrCanvas, 830, 820, 140, 140);
           }
 
-          // Draw AI Edge Gallery Logo
+          // Draw Model Shelf Logo
           const logoImg = new Image();
-          logoImg.src = "../assets/galleryLogo.svg";
+          logoImg.src = "../assets/modelShelfLogo.svg";
 
           await new Promise((resolve) => {
             logoImg.onload = () => {
@@ -222,7 +205,7 @@
 
           ctx.fillStyle = "#2D3436";
           ctx.font = 'bold 36px "Google Sans", sans-serif';
-          ctx.fillText("Google AI Edge Gallery", 200, footerY);
+          ctx.fillText("Model Shelf", 200, footerY);
           ctx.fillStyle = "#B2BEC3";
           ctx.font = '28px "Google Sans", sans-serif';
           ctx.fillText("Scan to download the app", 200, footerY + 40);
