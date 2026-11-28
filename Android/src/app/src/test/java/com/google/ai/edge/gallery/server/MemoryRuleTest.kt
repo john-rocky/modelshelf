@@ -25,7 +25,7 @@ import org.junit.Test
 /** Expected memory thresholds, including the available-memory boundary for Kokoro on Pixel 8a. */
 class MemoryRuleTest {
   @Test
-  fun pixel8aUnloadsUnderTheLineTheRecordWrote() {
+  fun pixel8aUnloadsBelowTheMemoryLine() {
     val total = 7_754_700L
     assertEquals(775_470L, MemoryRule.floorKb(total))
     val kokoro = MemoryRule.needKb(294_750_530L, MemoryRule.TTS_FACTOR)

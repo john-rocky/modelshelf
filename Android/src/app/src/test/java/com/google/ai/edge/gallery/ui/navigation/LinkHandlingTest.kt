@@ -156,7 +156,7 @@ class LinkHandlingTest {
   private val manager = ROUTE_MODEL_MANAGER
 
   // AI Chat is open with Gemma; a link opens Gemma under Agent Chat (the other
-  // executor). At 35e5905 the Agent Chat screen opened on top and skipped the load, with no session.
+  // executor). Before the fix, the Agent Chat screen opened on top and skipped the load, with no session.
   // After: the open chat is left the way Back leaves it, then the link's screen replaces it.
   @Test
   fun aLinkToTheSameModelUnderTheOtherExecutorLeavesTheOpenChatFirst() {
@@ -173,7 +173,7 @@ class LinkHandlingTest {
     assertEquals(listOf(home, agentGemma), screens.routes)
   }
 
-  // The task link: AI Chat is open with the task's first downloaded model. At 35e5905 a
+  // The task link: AI Chat is open with the task's first downloaded model. Before the fix, a
   // second copy of the same chat opened on top. After: nothing opens.
   @Test
   fun aTaskLinkToTheChatThatIsOpenOpensNothing() {
@@ -183,7 +183,7 @@ class LinkHandlingTest {
     assertEquals(listOf(home, chatGemma), screens.routes)
   }
 
-  // A model link with a question to AI Chat (which reads no question). At 35e5905 it
+  // A model link with a question to AI Chat (which reads no question). Before the fix, it
   // never counted as the open chat. After: nothing opens.
   @Test
   fun aModelLinkWithAQuestionToTheOpenAiChatOpensNothing() {
@@ -193,7 +193,7 @@ class LinkHandlingTest {
     assertEquals(listOf(home, chatGemma), screens.routes)
   }
 
-  // The same model under another task of the same executor (Ask Image). At 35e5905 its
+  // The same model under another task of the same executor (Ask Image). Before the fix, its
   // screen opened on top and shared the open chat's engine and session. After: the open chat is
   // left first and the new screen replaces it.
   @Test
@@ -207,7 +207,7 @@ class LinkHandlingTest {
   }
 
   // Agent Chat's reminder (a task link with a question) while that Agent Chat is open.
-  // At 35e5905 a second Agent Chat opened on top on the same engine. After: the question goes to
+  // Before the fix, a second Agent Chat opened on top on the same engine. After: the question goes to
   // the open Agent Chat, which asks the user before sending it, and nothing opens.
   @Test
   fun aReminderToTheOpenAgentChatGoesToThatChat() {
@@ -219,7 +219,7 @@ class LinkHandlingTest {
   }
 
   // The manager is open over chat A (a link opened it) and another chat engine answers.
-  // At 35e5905 the manager opened model B with no gate, and the refused load took A's session.
+  // Before the fix, the manager opened model B with no gate, and the refused load took A's session.
   // After: the manager goes through the same gate as a link; B does not open.
   @Test
   fun theManagerOpensAModelOnlyThroughTheGate() {
@@ -229,7 +229,7 @@ class LinkHandlingTest {
     assertTrue("no sentence: ${screens.done}", "sentence Another chat is still answering." in screens.done)
   }
 
-  // The manager over chat A opens model B. At 35e5905 B's screen went on top of the
+  // The manager over chat A opens model B. Before the fix, B's screen went on top of the
   // manager and of A. After: A is left first and B replaces both.
   @Test
   fun theManagerLeavesTheChatBelowBeforeOpeningAnotherModel() {
@@ -241,7 +241,7 @@ class LinkHandlingTest {
     assertEquals(listOf(home, chatSmall), screens.routes)
   }
 
-  // The manager over chat A opens A itself. At 35e5905 a second screen of A opened.
+  // The manager over chat A opens A itself. Before the fix, a second screen of A opened.
   // After: the manager closes and A's chat is on top again.
   @Test
   fun theManagerGoesBackToTheOpenChatForItsOwnModel() {
@@ -251,8 +251,8 @@ class LinkHandlingTest {
     assertEquals(listOf(home, chatGemma), screens.routes)
   }
 
-  // A task id with an encoded '/', '?' or '#' (Android decodes the path segment). At
-  // 35e5905 its route matched no screen and navigate threw during composition. After: nothing
+  // A task id with an encoded '/', '?' or '#' (Android decodes the path segment).
+  // Before the fix, its route matched no screen and navigate threw during composition. After: nothing
   // opens and the user reads one sentence.
   @Test
   fun aTaskIdWithAnEncodedSlashQuestionMarkOrHashOpensNothingAndSaysSo() {
@@ -273,7 +273,7 @@ class LinkHandlingTest {
     }
   }
 
-  // A task id the app does not have, and a model the task does not list. At 35e5905 the
+  // A task id the app does not have, and a model the task does not list. Before the fix, the
   // first opened an empty screen and the second opened the model under a task that does not list
   // it. After: neither opens; one sentence.
   @Test
@@ -290,7 +290,7 @@ class LinkHandlingTest {
     }
   }
 
-  // A link's screen first loaded the model selected before, then its own. At 35e5905 the
+  // A link's screen first loaded the model selected before, then its own. Before the fix, the
   // link opened its screen without selecting its model. After: its model is selected first.
   @Test
   fun aLinkSelectsItsModelBeforeItsScreenOpens() {
@@ -313,7 +313,7 @@ class LinkHandlingTest {
     assertEquals(listOf(home, manager), screens.routes)
   }
 
-  // Two links that reach the activity before the screens read once. At 35e5905 the
+  // Two links that reach the activity before the screens read once. Before the fix, the
   // second replaced the first, which was lost. After: both are read, in order.
   @Test
   fun twoLinksBeforeOneReadAreBothReadInOrder() {
@@ -348,7 +348,7 @@ class LinkHandlingTest {
   }
 
   // The gate takes the chat-engine slot's lock, under which an engine may be closing
-  // (observed to take up to 0.9 s). At 35e5905 it was asked during composition, on the main
+  // (observed to take up to 0.9 s). Before the fix, it was asked during composition, on the main
   // thread. After: never on the thread that reads the links (the main thread in the app).
   @Test
   fun theGateIsNotAskedOnTheThreadThatReadsTheLinks() {

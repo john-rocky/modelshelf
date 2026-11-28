@@ -28,7 +28,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A speech answer is cut when its caller stops reading, and only then (line A). */
+/** A speech answer is cut when its caller stops reading, and only then. */
 class SpeechWriteWatchTest {
   private fun now() = System.nanoTime() / 1_000_000
 

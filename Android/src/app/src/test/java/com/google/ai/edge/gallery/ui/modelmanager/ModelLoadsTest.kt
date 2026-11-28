@@ -112,7 +112,7 @@ class ModelLoadsTest {
     initStatusFlow.value is Model.InitializationStatus.Initialized && instance != null
 
   // The screen of model M is left and, about 0.1 s later (in the logs), a screen of M
-  // loads it again while M's engine still closes. At 35e5905 the load saw M "loaded" and skipped, and
+  // loads it again while M's engine still closes. Before the fix, the load saw M "loaded" and skipped, and
   // the close then left M with no engine and no session: that chat's next question crashed. After:
   // the load waits for the clean-up of the screen that was left, then loads M.
   @Test
@@ -148,7 +148,7 @@ class ModelLoadsTest {
   }
 
   // The screen of model T is left while the chat of model L (after T in the task's list)
-  // starts loading. At 35e5905 the clean-up loop reached L while L loaded and marked it to be cleaned
+  // starts loading. Before the fix, the clean-up loop reached L while L loaded and marked it to be cleaned
   // up after its load, so L ended "Model cleaned up after initialization" with its engine alive.
   // After: L's load waits for the clean-up of the screen that was left, and L ends loaded.
   @Test

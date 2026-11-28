@@ -22,7 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The API speaks one sentence per engine call, as the read-aloud does (line B). */
+/** The API speaks one sentence per engine call, as the read-aloud does. */
 class SpeechPiecesTest {
   /** The passes the voice engine speaks for [piece] (Kokoro joins clauses up to 110 characters). */
   private fun passes(piece: String) = coalesceClausesForStaticShapeImpl(sanitizeTextForMediaPipeImpl(piece))
@@ -32,7 +32,7 @@ class SpeechPiecesTest {
     val pieces = speechPieces("Is it ready? Yes. Ship it.")
     assertEquals(listOf("Is it ready?", "Yes.", "Ship it."), pieces)
     for (p in pieces) assertEquals(listOf(p), passes(p))
-    // The whole text in one call (round 10) turned the sentence ends into commas.
+    // The whole text in one call turned the sentence ends into commas.
     assertEquals(listOf("Is it ready, Yes, Ship it."), passes("Is it ready? Yes. Ship it."))
   }
 

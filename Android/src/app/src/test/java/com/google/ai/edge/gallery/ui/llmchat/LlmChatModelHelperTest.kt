@@ -72,8 +72,8 @@ class LlmChatModelHelperTest {
     return condition()
   }
 
-  // The clean-up of a model that has no engine (a refused load, a model closed by
-  // another chat) returned at 35e5905 without calling onDone, so the error path's reload and the
+  // Before the fix, the clean-up of a model that has no engine (a refused load, a model closed by
+  // another chat) returned without calling onDone, so the error path's reload and the
   // other callers that go on in onDone stopped there. After: onDone is called.
   @Test
   fun theCleanUpOfAModelWithoutAnEngineStillCallsOnDone() {
@@ -83,7 +83,7 @@ class LlmChatModelHelperTest {
   }
 
   // The screen goes away (the activity finishes; the local API's service keeps the
-  // process) while its chat engine is still being made. At 35e5905 the close saw no engine yet, and
+  // process) while its chat engine is still being made. Before the fix, the close saw no engine yet, and
   // the engine made afterwards stayed alive with its file reserved and no screen. After: it is
   // closed right after it is made, and its file is given back.
   @Test

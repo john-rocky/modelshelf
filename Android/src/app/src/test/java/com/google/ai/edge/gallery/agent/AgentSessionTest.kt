@@ -239,7 +239,7 @@ class AgentSessionTest {
     return events to thrown
   }
 
-  // A chat screen whose executor holds no session asks a question. At 35e5905
+  // A chat screen whose executor holds no session asks a question. Before the fix,
   // executeStream throws "Model not initialized in DefaultAgentRuntimeExecutor"; nothing catches it,
   // so the process dies with every app's local API. After: the question ends in an error event,
   // which the chat shows and answers by loading the model again.
@@ -252,7 +252,7 @@ class AgentSessionTest {
   }
 
   // Chat A is loaded; the manager opens B under the same executor and B's load is refused
-  // (another chat answers, or the local API holds B). At 35e5905 the executor stored B's session
+  // (another chat answers, or the local API holds B). Before the fix, the executor stored B's session
   // before the load, so A's next question went to B (and A's clean-up took B's session). After: a
   // refused load leaves the executor's session as it was.
   @Test
@@ -270,7 +270,7 @@ class AgentSessionTest {
   }
 
   // Back on the top screen (model T) and the chat below loads model L under the
-  // same executor; the top screen's clean-up runs after L's load stored its session. At 35e5905 the
+  // same executor; the top screen's clean-up runs after L's load stored its session. Before the fix, the
   // clean-up took the executor's one session whatever model it was asked about, so L's chat had no
   // session and its next question crashed. After: the clean-up of T leaves L's session and engine.
   @Test

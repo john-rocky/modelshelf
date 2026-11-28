@@ -27,7 +27,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The check a calling app runs before it sends anything (item 2, line a). */
+/** The check a calling app runs before it sends anything. */
 class ApiVerifyTest {
   /** SharedPreferences in memory, enough for ApiTokenStore. */
   private class MemoryPrefs : SharedPreferences {
