@@ -38,6 +38,8 @@ class ModelShelfIdentityTest {
   @Test fun shareCardNamesModelShelfAndLinksToItsRepository() {
     val html = skill.resolve("scripts/index.html").readText()
     assertTrue(html.contains("""ctx.fillText("Model Shelf","""))
+    assertTrue(html.contains("""ctx.fillText("Scan to see Model Shelf on GitHub", 200, footerY + 40)"""))
+    assertFalse(html.contains("Scan to download the app"))
     assertTrue(html.contains("../assets/modelShelfLogo.svg"))
     assertTrue(html.contains("""text: "https://github.com/john-rocky/modelshelf""""))
     for (old in listOf("Google AI Edge Gallery", "galleryLogo", "apps.apple.com", "play.google.com")) {
