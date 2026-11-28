@@ -32,6 +32,8 @@ data class LlmProfile(
   val maxTokens: Int = DEFAULT_MAX_TOKEN,
   val supportTinyGarden: Boolean = false,
   val supportMobileActions: Boolean = false,
+  /** Whether a fresh conversation requires a fresh LiteRT-LM engine. */
+  val stateful: Boolean = false,
 ) {
   init {
     require(maxTokens > 0) { "maxTokens must be positive, but was $maxTokens." }

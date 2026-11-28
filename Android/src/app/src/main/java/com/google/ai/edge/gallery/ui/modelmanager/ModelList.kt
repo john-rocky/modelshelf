@@ -268,7 +268,7 @@ fun ModelList(
         )
       }
 
-      // Folded: files not checked on a phone with their sampler, and state models.
+      // Folded files lack a qualifying phone check with their sampler.
       if (shelfFolded.isNotEmpty()) {
         item(key = "shelfFoldedTitle") {
           ShelfFoldTitle(

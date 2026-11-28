@@ -325,7 +325,8 @@ fun XrLanguageTeacherViewModel.runLessonTurn(
           } else {
             _uiState.value.vocabCards.ifEmpty { listOfNotNull(_uiState.value.vocabCardData) }
           }
-        return decidePass2Card(parsed.replyWithTargetTags, sessionCards)
+        return decidePass2Card(parsed.replyWithTargetTags, sessionCards,
+          allowExtraction = model.llmProfile?.stateful != true)
       }
 
       // Sends the rest of the reply to TTS and closes the turn's speech input.

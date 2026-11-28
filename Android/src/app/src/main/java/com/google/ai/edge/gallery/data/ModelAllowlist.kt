@@ -128,6 +128,7 @@ data class AllowedModel(
   /** The name shown in the model list; the shelf (live list) sets it, the JSON allowlist does not. */
   val displayName: String? = null,
   val publishedFile: PublishedFile? = null,
+  val stateful: Boolean = false,
 ) {
   /**
    * The device-requirement set this model needs, falling back to [DeviceRequirementSets.AICORE_LLM]
@@ -288,6 +289,7 @@ data class AllowedModel(
           supportTinyGarden = llmSupportTinyGarden == true,
           supportMobileActions = llmSupportMobileActions == true,
           maxTokens = llmMaxToken,
+          stateful = stateful,
         )
       } else {
         null

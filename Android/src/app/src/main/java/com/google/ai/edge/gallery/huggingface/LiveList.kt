@@ -131,8 +131,6 @@ enum class DefaultsSource(val label: String) {
 enum class FoldReason(val badge: String) {
   /** No android `checked[]` row with [MIN_CHECK_RUNS] runs and the sampler the app will use. */
   NOT_CHECKED("Not checked on a phone"),
-  /** The model keeps state between conversations on one engine (`stateful`). */
-  STATE_MODEL("State model"),
 }
 
 /** A gated repo: listed with a link to its page; this app cannot download it (no sign-in). */
@@ -185,7 +183,7 @@ data class LiveListResult(
 data class LiveListUiState(
   val modelNames: Set<String> = emptySet(),
   val notes: Map<String, String> = emptyMap(),
-  /** Shelf files folded below the main shelf (not checked on a phone, or a state model). */
+  /** Shelf files folded below the main shelf without a qualifying phone check. */
   val foldedNames: Set<String> = emptySet(),
   val gatedRepos: List<GatedRepo> = emptyList(),
   val status: String = "",
@@ -480,12 +478,7 @@ class LiveListClient(private val cacheDir: File) {
         }
       val stateful = statefulWhy != null
       val check = qualifyingCheck(v, topK, topP, temperature)
-      val fold =
-        when {
-          stateful -> FoldReason.STATE_MODEL
-          check == null -> FoldReason.NOT_CHECKED
-          else -> null
-        }
+      val fold = if (check == null) FoldReason.NOT_CHECKED else null
 
       val stem = file.substringAfterLast('/').removeSuffix(".litertlm")
       val label =
@@ -537,8 +530,8 @@ class LiveListClient(private val cacheDir: File) {
         }
         if (stateful) {
           append(
-            "\n\nKnown issue: this model keeps state between conversations on one engine; " +
-              "reload the model for a clean conversation."
+            "\n\nModel Shelf reloads this model for each new conversation because it keeps " +
+              "state on its engine."
           )
         }
       }
@@ -562,6 +555,7 @@ class LiveListClient(private val cacheDir: File) {
           commitHash = version,
           description = info,
           sizeInBytes = size,
+          stateful = stateful,
           publishedFile = files.published[file],
           defaultConfig =
             DefaultConfig(

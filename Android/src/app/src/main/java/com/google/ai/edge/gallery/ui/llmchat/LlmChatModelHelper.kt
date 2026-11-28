@@ -72,6 +72,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.DisposableHandle
 import kotlinx.coroutines.Job
+import kotlin.time.TimeSource
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val TAG = "AGLlmChatModelHelper"
@@ -117,6 +119,9 @@ data class LlmModelInstance(
   val metricsTracker: MetricsTracker? = null,
   val turnsInFlight: AtomicInteger = AtomicInteger(0),
 ) : LlmConversationInstance {
+  // The pinned engine configuration, including the original image/audio backends and flags.
+  internal var reload: ChatEngineLoader? = null
+
   val activeEphemeralConversations: MutableSet<Conversation> =
     Collections.synchronizedSet(mutableSetOf())
 
@@ -124,6 +129,91 @@ data class LlmModelInstance(
 
   override fun sendMessage(prompt: String, maxOutputTokens: Int?): Message =
     conversation.sendMessage(prompt, maxOutputToken = maxOutputTokens)
+}
+
+/** Reset the conversation using the process's existing ownership and screen-lifetime checks. */
+internal fun <I : Any> ChatEngineSlot<Model, I>.resetChatConversation(
+  owner: Model,
+  path: String,
+  current: I,
+  reuse: () -> Unit,
+  stopAnswer: () -> Boolean,
+  create: () -> I,
+) {
+  if (owner.llmProfile?.stateful != true) {
+    reuse()
+    return
+  }
+
+  // Claim only the instance observed by this reset. A late reset must not replace a newer load.
+  val previous = owner.initStatusFlow.value as? Model.InitializationStatus.Initialized ?: return
+  if (previous.instance !== current) return
+  val loading = Model.InitializationStatus.Initializing(TimeSource.Monotonic.markNow(), true)
+  if (!owner._initStatusFlow.compareAndSet(previous, loading)) return
+
+  fun failed(message: String) {
+    val failure = Model.InitializationStatus.Failed(IllegalStateException(message), loading.startTimeMark.elapsedNow())
+    owner._initStatusFlow.compareAndSet(loading, failure)
+  }
+
+  try {
+    if (!stopAnswer()) {
+      failed("The previous answer is still stopping, so the new conversation could not start.")
+      return
+    }
+    when (makeForChat(owner, owner.name, path, create, publish = { next ->
+      if (owner.cleanUpAfterInit) {
+        owner.cleanUpAfterInit = false
+        close(next)
+        failed(SCREEN_GONE)
+      } else {
+        owner.markInitialized(next)
+      }
+    }, replacing = current)) {
+      is ChatEngineSlot.Result.Answering -> failed("A chat is still answering, so the new conversation could not start.")
+      is ChatEngineSlot.Result.Gone -> failed(CHAT_ENGINE_CLOSED)
+      is ChatEngineSlot.Result.Made -> Log.i(TAG, "Finished reloading the engine for '${owner.name}'")
+    }
+  } catch (e: Exception) {
+    Log.e(TAG, "Failed to reload '${owner.name}'", e)
+    failed(if (e is ApiHoldsModelFile) "The local API is using this model." else
+      "The model could not start a new conversation.")
+  } finally {
+    // A refused replacement can leave the old instance in the slot. An answer which timed out
+    // keeps its reservation until a later safe close; the failed model exposes no instance.
+    if (owner.initStatusFlow.value is Model.InitializationStatus.Failed) closeIfIdle(current)
+  }
+}
+
+/** A direct initializer (including an agent) can join the replacement already owned by this model. */
+internal fun Model.joinConversationReload(scope: CoroutineScope, onDone: (String) -> Unit): Boolean {
+  val loading = initStatusFlow.value as? Model.InitializationStatus.Initializing ?: return false
+  if (!loading.reloadingConversation) return false
+  scope.launch {
+    val result = initStatusFlow.first { it !== loading }
+    onDone(when (result) {
+      is Model.InitializationStatus.Initialized -> ""
+      is Model.InitializationStatus.Failed -> result.error.message ?: "The model could not be loaded."
+      else -> CHAT_ENGINE_CLOSED
+    })
+  }
+  return true
+}
+
+internal class ChatEngineLoader(
+  val path: String,
+  val open: () -> Engine,
+  val tracker: () -> MetricsTracker,
+) {
+  fun load(metrics: MetricsTracker, conversation: (Engine) -> Conversation): LlmModelInstance {
+    val engine = open()
+    try {
+      return LlmModelInstance(engine, conversation(engine), metrics).also { it.reload = this }
+    } catch (e: Exception) {
+      engine.close()
+      throw e
+    }
+  }
 }
 
 object LlmChatModelHelper : LlmModelHelper {
@@ -157,12 +247,13 @@ object LlmChatModelHelper : LlmModelHelper {
     coroutineScope: CoroutineScope?,
     enableResponseFormat: Boolean,
   ) {
-    if (model.instance != null) {
+    val status = model.initStatusFlow.value
+    if (status is Model.InitializationStatus.Initialized && status.instance != null) {
       Log.d(TAG, "Model '${model.name}' already initialized in LlmChatModelHelper. Skipping.")
-      model.markInitialized()
       onDone("")
       return
     }
+    if (model.joinConversationReload(coroutineScope ?: CoroutineScope(ioDispatcher), onDone)) return
     model.markInitializationStarted()
     // Model Shelf: one engine per model file; the local API may hold this one. The file is
     // reserved right before the engine is made (below), and given back if the engine cannot be
@@ -233,13 +324,25 @@ object LlmChatModelHelper : LlmModelHelper {
           defaultValue = false,
         )
     }
-    val metricsTracker =
-      MetricsTracker.create(
-        context = context,
-        model = model,
-        taskId = taskId,
-        ioDispatcher = ioDispatcher,
-      )
+    val appContext = context.applicationContext
+    val loader = ChatEngineLoader(
+      path = modelPath,
+      tracker = { MetricsTracker.create(appContext, model, taskId, ioDispatcher) },
+      open = {
+        Log.i(TAG, "LiteRT-LM $LITERT_LM_RUNTIME_VERSION: creating the engine for '${model.name}' on " +
+          "${model.currentAccelerator ?: Accelerator.GPU}, max tokens $maxTokens")
+        ExperimentalFlags.enableBenchmark = false
+        ExperimentalFlags.enableSpeculativeDecoding = speculativeDecoding
+        Log.d(TAG, "Speculative decoding enabled: $speculativeDecoding")
+        try {
+          Engine(engineConfig).also { it.initialize() }
+        } finally {
+          ExperimentalFlags.enableSpeculativeDecoding = false
+          ExperimentalFlags.enableBenchmark = false
+        }
+      },
+    )
+    val metricsTracker = loader.tracker()
     // Create an instance of LiteRT LM engine and conversation.
     // Model Shelf: through the process's one chat-engine slot. Every chat engine still alive is
     // closed before this one is made, and none is closed while it answers (then this chat gets
@@ -251,45 +354,17 @@ object LlmChatModelHelper : LlmModelHelper {
           name = model.name,
           path = modelPath,
           create = {
-            Log.i(
-              TAG,
-              "LiteRT-LM $LITERT_LM_RUNTIME_VERSION: creating the engine for '${model.name}' on " +
-                "${model.currentAccelerator ?: Accelerator.GPU}, max tokens $maxTokens",
-            )
-            val enableBenchmark = false
-            ExperimentalFlags.enableBenchmark = enableBenchmark
-            ExperimentalFlags.enableSpeculativeDecoding = speculativeDecoding
-            Log.d(TAG, "Speculative decoding enabled: $speculativeDecoding")
-            val engine = Engine(engineConfig)
-            try {
-              engine.initialize()
-            } finally {
-              ExperimentalFlags.enableSpeculativeDecoding = false
-              ExperimentalFlags.enableBenchmark = false
+            loader.load(metricsTracker) { engine ->
+              createConversation(
+                engine = engine,
+                model = model,
+                systemInstruction = systemInstruction,
+                tools = tools,
+                enableConversationConstrainedDecoding = enableConversationConstrainedDecoding,
+                initialMessages = initialMessages,
+                enableResponseFormat = enableResponseFormat,
+              )
             }
-
-            val conversation =
-              try {
-                createConversation(
-                  engine = engine,
-                  model = model,
-                  systemInstruction = systemInstruction,
-                  tools = tools,
-                  enableConversationConstrainedDecoding = enableConversationConstrainedDecoding,
-                  initialMessages = initialMessages,
-                  enableResponseFormat = enableResponseFormat,
-                )
-              } catch (e: Exception) {
-                try {
-                  engine.close()
-                } catch (_: Exception) {}
-                throw e
-              }
-            LlmModelInstance(
-              engine = engine,
-              conversation = conversation,
-              metricsTracker = metricsTracker,
-            )
           },
           publish = { instance -> model.markInitialized(instance) },
           closing = { other ->
@@ -405,32 +480,40 @@ object LlmChatModelHelper : LlmModelHelper {
       Log.d(TAG, "Resetting conversation for model '${model.name}'")
 
       val instance = model.instance as LlmModelInstance? ?: return
-      try {
-        instance.conversation.close()
-      } catch (e: Exception) {
-        Log.w(TAG, "Failed to close previous conversation: ${e.message}", e)
-      }
-      val shouldEnableImage = supportImage
-      val shouldEnableAudio = supportAudio
-      Log.d(TAG, "Enable image: $shouldEnableImage, enable audio: $shouldEnableAudio")
-      Log.d(TAG, "Enable response format: $enableResponseFormat")
-
-      val newConversation =
-        createConversation(
-          engine = instance.engine,
-          model = model,
-          systemInstruction = systemInstruction,
-          tools = tools,
-          enableConversationConstrainedDecoding = enableConversationConstrainedDecoding,
-          initialMessages = initialMessages,
-          enableResponseFormat = enableResponseFormat,
-        )
-      instance.conversation = newConversation
-      // The replacement conversation starts on an empty KV cache, so per-session token accounting
-      // and sensor histories are rewound to match. This also clears a turn left active by closing
-      // the old conversation mid-flight.
-      instance.metricsTracker?.resetSession()
-
+      fun conversation(engine: Engine) = createConversation(
+        engine = engine,
+        model = model,
+        systemInstruction = systemInstruction,
+        tools = tools,
+        enableConversationConstrainedDecoding = enableConversationConstrainedDecoding,
+        initialMessages = initialMessages,
+        enableResponseFormat = enableResponseFormat,
+      )
+      chatEngines.resetChatConversation(
+        owner = model,
+        path = instance.reload?.path.orEmpty(),
+        current = instance,
+        stopAnswer = { answerEnded(model, instance, why = "a new conversation was requested") },
+        reuse = {
+          try {
+            instance.conversation.close()
+          } catch (e: Exception) {
+            Log.w(TAG, "Failed to close previous conversation: ${e.message}", e)
+          }
+          instance.conversation = conversation(instance.engine)
+          instance.metricsTracker?.resetSession()
+        },
+        create = {
+          val loader = checkNotNull(instance.reload)
+          val metrics = loader.tracker()
+          try {
+            loader.load(metrics, ::conversation).also { metrics.onModelInitialized() }
+          } catch (e: Exception) {
+            metrics.close()
+            throw e
+          }
+        },
+      )
       Log.d(TAG, "Resetting done")
     } catch (e: Exception) {
       Log.d(TAG, "Failed to reset conversation", e)
@@ -560,7 +643,8 @@ object LlmChatModelHelper : LlmModelHelper {
     instance.metricsTracker?.close()
 
     val onCleanUp = cleanUpListeners.remove(model.name)
-    if (onCleanUp != null) {
+    val reloading = (model.initStatusFlow.value as? Model.InitializationStatus.Initializing)?.reloadingConversation == true
+    if (onCleanUp != null && !reloading) {
       onCleanUp()
     }
     // Model Shelf: the model's state goes back to idle only if this is still its engine (an older
@@ -643,6 +727,11 @@ object LlmChatModelHelper : LlmModelHelper {
     extraContext: Map<String, String>,
     responseJsonSchema: String?,
   ) {
+    val isEphemeral = extraContext[EXTRA_CONTEXT_EPHEMERAL_INFERENCE] == "true"
+    if (isEphemeral && model.llmProfile?.stateful == true) {
+      onError("This model needs a separate engine for a one-off conversation.")
+      return
+    }
     val instance = model.instance as? LlmModelInstance
     if (instance == null) {
       onError("LlmModelInstance is not initialized.")
@@ -654,7 +743,6 @@ object LlmChatModelHelper : LlmModelHelper {
       cleanUpListeners[model.name] = cleanUpListener
     }
 
-    val isEphemeral = extraContext[EXTRA_CONTEXT_EPHEMERAL_INFERENCE] == "true"
     val conversation =
       if (isEphemeral) {
         val accelerator = model.currentAccelerator ?: Accelerator.GPU
@@ -735,6 +823,7 @@ object LlmChatModelHelper : LlmModelHelper {
     if (!isEphemeral) {
       val started =
         chatEngines.startTurn(instance) {
+          if (model.llmProfile?.stateful == true && model.instance !== instance) return@startTurn null
           turnCounted.set(true)
           instance.turnsInFlight.incrementAndGet()
         }

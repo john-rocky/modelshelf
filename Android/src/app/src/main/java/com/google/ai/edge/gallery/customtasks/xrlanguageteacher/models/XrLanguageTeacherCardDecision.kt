@@ -41,6 +41,7 @@ sealed interface Pass2CardDecision {
 internal fun decidePass2Card(
   replyWithTargetTags: String,
   sessionCards: List<VocabCardData>,
+  allowExtraction: Boolean = true,
 ): Pass2CardDecision {
   val spans = XrLanguageTeacherDialogueFormatter.extractAllTargetPhrases(replyWithTargetTags)
   if (spans.isEmpty()) return Pass2CardDecision.Skip
@@ -51,6 +52,8 @@ internal fun decidePass2Card(
   }
   // A span without a session card teaches a new word.
   val firstMatch = matchingCards.first()
-  if (firstMatch == null || matchingCards.any { it == null }) return Pass2CardDecision.Extract
+  if (firstMatch == null || matchingCards.any { it == null }) {
+    return if (allowExtraction) Pass2CardDecision.Extract else Pass2CardDecision.Skip
+  }
   return Pass2CardDecision.ReuseSessionCard(firstMatch)
 }

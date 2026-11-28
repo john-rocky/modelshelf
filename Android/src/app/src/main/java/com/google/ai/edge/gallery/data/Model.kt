@@ -165,7 +165,7 @@ data class Model(
   //
   var normalizedName: String = "",
   // TODO(jingjin): use a "queue" system to manage model init and cleanup.
-  var cleanUpAfterInit: Boolean = false,
+  @Volatile var cleanUpAfterInit: Boolean = false,
   var configValues: Map<String, Any> = mapOf(),
   var prevConfigValues: Map<String, Any> = mapOf(),
 ) {
@@ -264,7 +264,8 @@ data class Model(
   sealed interface InitializationStatus {
     data object Idle : InitializationStatus
 
-    data class Initializing(val startTimeMark: TimeMark) : InitializationStatus
+    data class Initializing(val startTimeMark: TimeMark, val reloadingConversation: Boolean = false) :
+      InitializationStatus
 
     data class Initialized(val instance: Any?, val duration: Duration) : InitializationStatus
 

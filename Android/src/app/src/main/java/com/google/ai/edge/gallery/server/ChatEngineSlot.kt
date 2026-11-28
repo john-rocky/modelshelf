@@ -89,10 +89,13 @@ class ChatEngineSlot<K : Any, I : Any>(
     create: () -> I,
     publish: (I) -> Unit = {},
     closing: (K) -> Unit = {},
+    replacing: I? = null,
   ): Result<K, I> {
     val closedFirst = mutableListOf<K>()
     lock.withLock {
       while (making) madeOrFailed.awaitUninterruptibly()
+      // A reset belongs to one screen and one instance. It must never evict a newer load.
+      if (replacing != null && (held || live[replacing] !== owner)) return Result.Gone(owner)
       for ((engine, other) in live) {
         if (isAnswering(engine)) return Result.Answering(other)
       }
@@ -174,6 +177,11 @@ class ChatEngineSlot<K : Any, I : Any>(
       true
     }
 
+  /** Discard a refused reset's old engine only after its final native callback has returned. */
+  fun closeIfIdle(engine: I) {
+    lock.withLock { if (live.containsKey(engine) && !isAnswering(engine)) close(engine) }
+  }
+
   /** The engines alive now whose owner [isOwner] picks. */
   fun enginesOf(isOwner: (K) -> Boolean): List<I> =
     lock.withLock { live.entries.filter { isOwner(it.value) }.map { it.key } }
@@ -199,20 +207,22 @@ fun <K : Any, I : Any> ChatEngineSlot<K, I>.makeForChat(
   create: () -> I,
   publish: (I) -> Unit = {},
   closing: (K) -> Unit = {},
+  replacing: I? = null,
 ): ChatEngineSlot.Result<K, I> {
   if (EngineOwnership.apiHolds(path)) throw ApiHoldsModelFile(path)
-  try {
-    return make(
-      owner = owner,
-      create = {
-        if (!EngineOwnership.reserveForChat(name, path)) throw ApiHoldsModelFile(path)
+  return make(
+    owner = owner,
+    create = {
+      if (!EngineOwnership.reserveForChat(name, path)) throw ApiHoldsModelFile(path)
+      try {
         create()
-      },
-      publish = publish,
-      closing = closing,
-    )
-  } catch (e: Exception) {
-    EngineOwnership.releaseForChat(name)
-    throw e
-  }
+      } catch (e: Exception) {
+        EngineOwnership.releaseForChat(name)
+        throw e
+      }
+    },
+    publish = publish,
+    closing = closing,
+    replacing = replacing,
+  )
 }
