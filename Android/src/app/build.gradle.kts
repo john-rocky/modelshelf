@@ -34,7 +34,7 @@ plugins {
 //   1. a Gradle property:      -Pmodelshelf.release.storeFile=...  (storePassword, keyAlias, keyPassword)
 //   2. an environment variable: MODELSHELF_RELEASE_STORE_FILE  (_STORE_PASSWORD, _KEY_ALIAS, _KEY_PASSWORD)
 //   3. a properties file outside the checkout with the keys storeFile, storePassword, keyAlias and
-//      keyPassword: -Pmodelshelf.release.signing=<file> or MODELSHELF_RELEASE_SIGNING=<file>, else
+//      keyPassword. Select it with -Pmodelshelf.release.signing=<file> or MODELSHELF_RELEASE_SIGNING=<file>, else
 //      ~/.modelshelf/release-signing.properties
 // The keystore path is absolute (`~/` is the home folder) and outside this checkout. Without all four
 // values, without the keystore file, with a relative path or one inside the checkout, the tasks that
