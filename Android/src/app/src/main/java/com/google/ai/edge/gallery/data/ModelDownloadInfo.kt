@@ -18,6 +18,9 @@ package com.google.ai.edge.gallery.data
 
 import android.content.Context
 
+/** Integrity values published for the main file at its pinned revision. */
+data class PublishedFile(val size: Long?, val sha256: String?)
+
 /** Download and storage metadata for model files. */
 data class ModelDownloadInfo(
   /**
@@ -116,6 +119,7 @@ data class ModelDownloadInfo(
    * If set, the UI will show users this information when they tap on the update info.
    */
   val updateInfo: String = "",
+  val publishedFile: PublishedFile? = null,
 ) {
   /**
    * Transient access token for downloading gated models.

@@ -578,6 +578,7 @@ fun ModelItemActionMenu(
 }
 
 fun calculateDownloadProgress(downloadStatus: ModelDownloadStatus?): Float {
+  downloadStatus?.verificationPercent?.let { return it / 100f }
   val receivedBytes = downloadStatus?.receivedBytes ?: 0L
   val totalBytes = downloadStatus?.totalBytes ?: 0L
   if (totalBytes == 0L) return 0f

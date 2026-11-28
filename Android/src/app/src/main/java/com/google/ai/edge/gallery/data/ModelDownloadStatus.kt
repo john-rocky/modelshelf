@@ -69,6 +69,7 @@ data class ModelDownloadStatus(
   val authError: DownloadAuthError? = null,
   /** Set when the last download failed for a reason the UI treats specially, such as stalling. */
   val failureReason: ModelDownloadFailureReason? = null,
+  val verificationPercent: Int? = null,
 ) {
   /**
    * Whether the download of [model] is paused: it stopped with partial files on disk and is managed

@@ -310,7 +310,7 @@ class ApiModelCatalog(private val context: Context) {
     val file = File(path)
     if (!file.isFile) return null
     if (File("$path.$TMP_FILE_EXT").exists()) return null
-    val expected = model.downloadInfo.sizeInBytes
+    val expected = model.downloadInfo.publishedFile?.size ?: model.downloadInfo.sizeInBytes
     if (expected > 0 && file.length() != expected) {
       Log.w(TAG, "Skipping ${file.name}: ${file.length()} B on the phone, the list says $expected B")
       return null

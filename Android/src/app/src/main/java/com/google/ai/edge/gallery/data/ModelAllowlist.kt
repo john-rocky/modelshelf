@@ -127,6 +127,7 @@ data class AllowedModel(
   val deviceRequirement: String? = null,
   /** The name shown in the model list; the shelf (live list) sets it, the JSON allowlist does not. */
   val displayName: String? = null,
+  val publishedFile: PublishedFile? = null,
 ) {
   /**
    * The device-requirement set this model needs, falling back to [DeviceRequirementSets.AICORE_LLM]
@@ -270,6 +271,7 @@ data class AllowedModel(
     val downloadInfo =
       ModelDownloadInfo(
         url = downloadUrl,
+        publishedFile = publishedFile,
         sizeInBytes = sizeInBytes,
         downloadFileName = downloadedFileName,
         version = version,

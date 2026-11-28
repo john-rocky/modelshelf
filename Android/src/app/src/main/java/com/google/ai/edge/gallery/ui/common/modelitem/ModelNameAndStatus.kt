@@ -309,6 +309,9 @@ fun ModelStatusDetails(
           isPaused -> {
             sizeLabel = pausedDownloadStatusLabel(model = model, downloadStatus = downloadStatus)
           }
+          downloadStatus.verificationPercent != null -> {
+            sizeLabel = "Checking file · ${downloadStatus.verificationPercent}%"
+          }
           // For in-progress model, show {receivedSize} / {totalSize} - {rate} - {remainingTime}
           inProgress || isPartiallyDownloaded -> {
             if (!model.downloadsViaRepository && downloadStatus.totalBytes == 0L) {

@@ -20,6 +20,7 @@ import android.os.Build
 import android.util.Log
 import com.google.ai.edge.gallery.BuildConfig
 import com.google.ai.edge.gallery.data.AllowedModel
+import com.google.ai.edge.gallery.data.PublishedFile
 import com.google.ai.edge.gallery.data.BuiltInTaskId
 import com.google.ai.edge.gallery.data.DEFAULT_TEMPERATURE
 import com.google.ai.edge.gallery.data.DEFAULT_TOPK
@@ -231,7 +232,7 @@ private data class HttpResult(val body: String?, val error: String?)
 private data class RepoFiles(
   val manifest: JsonObject?,
   val sizes: Map<String, Long>,
-  val sha256s: Map<String, String>,
+  val published: Map<String, PublishedFile>,
 )
 
 /** Loads the shelf from Hugging Face, falling back to the copy saved under [cacheDir]. */
@@ -362,42 +363,48 @@ class LiveListClient(private val cacheDir: File) {
   }
 
   private fun loadOneRepo(repo: ListRepo, online: Boolean): RepoFiles? {
-    var manifest: JsonObject? = null
-    if (repo.block == null && MANIFEST_FILE_NAME in repo.files) {
-      val text =
-        cachedOrFetched(
-          file = repoCacheFile(repo, "manifest"),
-          url = "$apiBaseUrl/${repo.id}/resolve/${repo.sha}/$MANIFEST_FILE_NAME",
-          online = online,
-        ) ?: return null
-      manifest = parseObject(text) ?: return null
-    }
+    val manifest = if (MANIFEST_FILE_NAME in repo.files) {
+      cachedOrFetched(
+        file = repoCacheFile(repo, "manifest"),
+        url = "$apiBaseUrl/${repo.id}/resolve/${repo.sha}/$MANIFEST_FILE_NAME",
+        online = online,
+      )?.let(::parseObject)
+    } else null
+    if (repo.block == null && MANIFEST_FILE_NAME in repo.files && manifest == null) return null
+
+    val published = mutableMapOf<String, PublishedFile>()
     val sizes = mutableMapOf<String, Long>()
-    val sha256s = mutableMapOf<String, String>()
-    manifest?.arr("variants")?.objects()?.forEach { v ->
-      val file = v.str("file") ?: return@forEach
-      v.long("size_bytes")?.let { sizes[file] = it }
-      v.str("sha256")?.let { sha256s[file] = it }
+    manifest?.arr("variants")?.objects()?.forEach { variant ->
+      val file = variant.str("file") ?: return@forEach
+      val size = variant.long("size_bytes")
+      published[file] = PublishedFile(size, variant.str("sha256"))
+      // Preserve the shelf's existing source for its displayed size.
+      if (size != null && repo.block == null) sizes[file] = size
     }
-    val needBlobs = repo.files.filter { isLiteRtLmFileName(it) }.any { it !in sizes }
-    if (needBlobs) {
-      val text =
-        cachedOrFetched(
-          file = repoCacheFile(repo, "blobs"),
-          url = "$apiBaseUrl/api/models/${repo.id}/revision/${repo.sha}?blobs=true",
-          online = online,
-        ) ?: return null
-      val obj = parseObject(text) ?: return null
-      obj.arr("siblings")?.objects()?.forEach { s ->
-        val name = s.str("rfilename") ?: return@forEach
-        val lfs = s.obj("lfs")
-        val size = lfs?.long("size") ?: s.long("size")
-        if (size != null && name !in sizes) sizes[name] = size
-        val sha = lfs?.str("sha256") ?: lfs?.str("oid")
-        if (sha != null && name !in sha256s) sha256s[name] = sha
+    val revision = cachedOrFetched(
+      file = repoCacheFile(repo, "blobs"),
+      url = "$apiBaseUrl/api/models/${repo.id}/revision/${repo.sha}?blobs=true",
+      online = online,
+    )?.let(::parseObject)
+    if (revision == null && repo.files.any { isLiteRtLmFileName(it) && it !in sizes }) {
+      // A card may supply defaults even when only its manifest is available for file metadata.
+      for ((file, value) in published) value.size?.let { sizes.putIfAbsent(file, it) }
+      if (sizes.isEmpty()) return null
+    }
+    revision?.arr("siblings")?.objects()?.forEach { sibling ->
+      val file = sibling.str("rfilename") ?: return@forEach
+      val lfs = sibling.obj("lfs")
+      val size = lfs?.long("size")
+      val digest = lfs?.str("sha256") ?: lfs?.str("oid")
+      val fallback = published[file]
+      if ((size != null && fallback?.size != null && size != fallback.size) ||
+          (digest != null && fallback?.sha256 != null && !digest.equals(fallback.sha256, ignoreCase = true))) {
+        Log.i(TAG, "Using revision LFS values for $file because its manifest differs")
       }
+      published[file] = PublishedFile(size ?: fallback?.size, digest ?: fallback?.sha256)
+      (size ?: sibling.long("size") ?: fallback?.size)?.let { sizes.putIfAbsent(file, it) }
     }
-    return RepoFiles(manifest = manifest, sizes = sizes, sha256s = sha256s)
+    return RepoFiles(manifest = manifest, sizes = sizes, published = published)
   }
 
   /** One shelf file: the model, the line under it, needs a newer app, why it is folded (or null). */
@@ -489,7 +496,7 @@ class LiveListClient(private val cacheDir: File) {
         }
       val displayName = if (shelfFiles.size > 1) "$repoShort · $label" else repoShort
       val name = "lc.${safeName(repoShort)}.${safeName(stem)}"
-      val version = files.sha256s[file]?.take(16) ?: repo.sha.take(16)
+      val version = files.published[file]?.sha256?.take(16) ?: repo.sha.take(16)
 
       val samplerText =
         if (topK != null || topP != null || temperature != null) {
@@ -555,6 +562,7 @@ class LiveListClient(private val cacheDir: File) {
           commitHash = version,
           description = info,
           sizeInBytes = size,
+          publishedFile = files.published[file],
           defaultConfig =
             DefaultConfig(
               topK = topK,
@@ -595,7 +603,7 @@ class LiveListClient(private val cacheDir: File) {
           requestTimeoutS = sessionDefaults?.int("request_timeout_s"),
           maxOutputTokensMin = sessionDefaults?.int("max_output_tokens_min"),
           contextLength = context,
-          sha256 = files.sha256s[file],
+          sha256 = files.published[file]?.sha256,
           checked = check?.let { checkText(it) },
         )
       out.add(ShelfEntry(model = model, api = api, note = note, newer = newer, fold = fold))

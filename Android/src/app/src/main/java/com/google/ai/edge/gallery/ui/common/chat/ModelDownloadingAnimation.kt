@@ -71,6 +71,9 @@ fun ModelDownloadingAnimation(
     var sizeLabel = model.downloadInfo.totalBytes.humanReadableSize()
     if (curDownloadStatus != null) {
       when {
+        curDownloadStatus.verificationPercent != null -> {
+          sizeLabel = "Checking file · ${curDownloadStatus.verificationPercent}%"
+        }
         // For in-progress model, show {receivedSize} / {totalSize} - {rate} - {remainingTime}
         inProgress || isPartiallyDownloaded -> {
           var totalSize = curDownloadStatus.totalBytes

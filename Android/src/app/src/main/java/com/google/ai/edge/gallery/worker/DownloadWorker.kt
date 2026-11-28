@@ -52,6 +52,9 @@ import com.google.ai.edge.gallery.data.KEY_MODEL_EXTRA_DATA_URLS
 import com.google.ai.edge.gallery.data.KEY_MODEL_IS_IMPORTED
 import com.google.ai.edge.gallery.data.KEY_MODEL_IS_ZIP
 import com.google.ai.edge.gallery.data.KEY_MODEL_NAME
+import com.google.ai.edge.gallery.data.KEY_MODEL_PUBLISHED_SHA256
+import com.google.ai.edge.gallery.data.KEY_MODEL_PUBLISHED_SIZE
+import com.google.ai.edge.gallery.data.KEY_MODEL_VERIFICATION_PERCENT
 import com.google.ai.edge.gallery.data.KEY_MODEL_START_UNZIPPING
 import com.google.ai.edge.gallery.data.KEY_MODEL_TOTAL_BYTES
 import com.google.ai.edge.gallery.data.KEY_MODEL_UNZIPPED_DIR
@@ -382,15 +385,25 @@ class DownloadWorker(context: Context, params: WorkerParameters) :
                 }
               }
 
-              // Rename the tmp file to the original file name by removing the tmp file ext.
-              if (originalFile.exists()) {
-                originalFile.delete()
-              }
-              if (!outputTmpFile.renameTo(originalFile)) {
-                throw IOException(
-                  "Failed to rename '${outputTmpFile.name}' to '${originalFile.name}'"
-                )
-              }
+              val isMainFile = !isExtraDataOnly && file.fileName == fileName
+              finishDownload(
+                tmp = outputTmpFile,
+                destination = originalFile,
+                expectedSize = inputData.getLong(KEY_MODEL_PUBLISHED_SIZE, -1L)
+                  .takeIf { isMainFile && it >= 0L },
+                expectedSha256 = inputData.getString(KEY_MODEL_PUBLISHED_SHA256).takeIf { isMainFile },
+                log = { Log.i(TAG, it) },
+                onVerificationProgress = { percent ->
+                  setProgress(
+                    Data.Builder()
+                      .putLong(KEY_MODEL_DOWNLOAD_RECEIVED_BYTES, downloadedBytes)
+                      .putLong(KEY_MODEL_TOTAL_BYTES, totalBytes)
+                      .putInt(KEY_MODEL_VERIFICATION_PERCENT, percent)
+                      .build()
+                  )
+                  setForeground(createForegroundInfo(percent, modelName, checking = true))
+                },
+              )
               Log.d(TAG, "Download done")
             }
 
@@ -427,6 +440,9 @@ class DownloadWorker(context: Context, params: WorkerParameters) :
             }
           }
           Result.success()
+        } catch (e: DownloadIntegrityException) {
+          Log.e(TAG, e.message, e)
+          exceptionResult(e)
         } catch (e: IOException) {
           Log.e(TAG, e.message, e)
           if (isOutOfStorage(e)) {
@@ -802,13 +818,17 @@ class DownloadWorker(context: Context, params: WorkerParameters) :
    * an active download is in progress.
    */
   @SuppressLint("PendingIntentMutability")
-  private fun createForegroundInfo(progress: Int, modelName: String? = null): ForegroundInfo {
+  private fun createForegroundInfo(
+    progress: Int,
+    modelName: String? = null,
+    checking: Boolean = false,
+  ): ForegroundInfo {
     // Create a notification for the foreground service
     var title = "Downloading model"
     if (modelName != null) {
       title = "Downloading \"$modelName\""
     }
-    val content = "Downloading in progress: $progress%"
+    val content = if (checking) "Checking file · $progress%" else "Downloading in progress: $progress%"
 
     // Name the activity rather than load its class, which the worker module doesn't depend on.
     val intent =

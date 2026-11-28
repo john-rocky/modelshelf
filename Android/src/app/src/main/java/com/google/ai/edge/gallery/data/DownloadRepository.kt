@@ -206,6 +206,10 @@ class DefaultDownloadRepository(
         .putLong(KEY_MODEL_TOTAL_BYTES, totalBytes)
         .putBoolean(KEY_MODEL_IS_IMPORTED, model.downloadInfo.imported)
 
+    model.downloadInfo.publishedFile?.let { published ->
+      published.size?.let { inputDataBuilder.putLong(KEY_MODEL_PUBLISHED_SIZE, it) }
+      inputDataBuilder.putString(KEY_MODEL_PUBLISHED_SHA256, published.sha256)
+    }
     if (extraFiles.isNotEmpty()) {
       inputDataBuilder
         .putString(KEY_MODEL_EXTRA_DATA_URLS, extraFiles.joinToString(",") { it.url })
@@ -573,6 +577,8 @@ class DefaultDownloadRepository(
                       receivedBytes = receivedBytes,
                       bytesPerSecond = downloadRate,
                       remainingMs = remainingMs,
+                      verificationPercent =
+                        workInfo.progress.getInt(KEY_MODEL_VERIFICATION_PERCENT, -1).takeIf { it >= 0 },
                     )
                   )
                 }
