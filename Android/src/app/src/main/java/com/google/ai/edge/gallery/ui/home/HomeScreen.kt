@@ -834,7 +834,7 @@ private fun TaskList(
     if (isSpeechHighlightEnabled) {
       listOf(BuiltInTaskId.LLM_XR_LANGUAGE_TEACHER, BuiltInTaskId.LLM_CHAT)
     } else {
-      listOf(BuiltInTaskId.SMART_ALBUM, BuiltInTaskId.VIDEO_MOMENT_FINDER)
+      listOf(BuiltInTaskId.VIDEO_MOMENT_FINDER)
     }
 
   // The highlighted tiles at the top.
@@ -857,7 +857,6 @@ private fun TaskList(
         // use "\u00a0" to make sure the word before and after it should always be together when
         // wrapping lines.
         BuiltInTaskId.LLM_AGENT_CHAT to stringResource(R.string.gemma_reskin_try_gemma_4_skills),
-        BuiltInTaskId.SMART_ALBUM to stringResource(R.string.task_desc_smart_album),
         BuiltInTaskId.VIDEO_MOMENT_FINDER to stringResource(R.string.task_desc_video_moment_finder),
       )
     for (task in taskIds.map { modelManagerViewModel.getTaskById(it)!! }) {
