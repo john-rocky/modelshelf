@@ -1,102 +1,49 @@
 # Model Shelf
 
-Model Shelf is a fork of [Google AI Edge Gallery](https://github.com/google-ai-edge/gallery) (Apache-2.0). It adds a shelf of the LiteRT-LM models that [litert-community](https://huggingface.co/litert-community) publishes on Hugging Face: the list is read live from Hugging Face, and each model's defaults come from its model card. Everything below "Google AI Edge Gallery" is the upstream README.
+Model Shelf is an Android app that downloads AI models to your phone and runs them there.
+You pick a model from the shelf: the [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) chat models of the [litert-community](https://huggingface.co/litert-community) organization on Hugging Face, listed in the app under "From litert-community on Hugging Face".
+Models from Google AI Edge Gallery's model list are shown too.
+Once a model file is on your phone, the app runs it without an internet connection.
+Model Shelf is a fork of Google AI Edge Gallery 1.0.23 and is not made or endorsed by Google.
 
-## Usage logs and analytics
+Model Shelf needs a 64-bit phone with Android 12 or later.
 
-- The MediaPipe and Firebase log endpoints are blocked by certificate pinning ([`network_security_config.xml`](Android/src/app/src/main/res/xml/network_security_config.xml)). Two libraries the app keeps still try to upload usage logs: MediaPipe Tasks to `play.googleapis.com/log`, and Google's datatransport library to `firebaselogging.googleapis.com` and `firebaselogging-pa.googleapis.com`. The connection is attempted and fails in the TLS handshake, so no HTTP request is sent to those hosts.
-- No analytics is configured: the app has no Firebase Analytics, and its analytics calls do nothing.
+## Get the app
 
-# Google AI Edge Gallery ✨
+Build Model Shelf from source; see [Build from source](#build-from-source).
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/google-ai-edge/gallery)](https://github.com/google-ai-edge/gallery/releases)
+## When it does not work
 
-**Explore, Experience, and Evaluate the Future of On-Device Generative AI with Google AI Edge.**
+- Until the app has loaded the shelf or Google AI Edge Gallery's model list once, it needs an internet connection each time you open it; without one it shows "Failed to load model list".
+- A model that needs more memory than your phone has can make the app crash. The app shows no memory warning for files on the shelf, so start with a small one.
+- Model Shelf has no Hugging Face sign-in, so gated repos on the shelf only link to their Hugging Face page. Other models that need a sign-in download only with a Hugging Face access token you enter in Settings.
 
-AI Edge Gallery is the premier destination for running the world's most powerful open-source Large Language Models (LLMs) on your mobile device. Experience high-performance Generative AI directly on your hardware—fully offline, private, and lightning-fast.
+## Privacy
 
-**Now Featuring: [EmbeddingGemma 2](https://developers.googleblog.com/google-ai-edge-with-embeddinggemma-2/)**
+The privacy policy is at <https://john-rocky.github.io/modelshelf/privacy.html>.
 
-The latest version brings official support for the newly released EmbeddingGemma 2 model. With this release, we bring cutting edge, multimodal semantic search running 100% on your device. Try out these new capabilities in our new features Instant Media Search and Video Moment Finder.
+## License and upstream
 
+Model Shelf is released under the Apache License 2.0 ([LICENSE](LICENSE)).
+For Google AI Edge Gallery's own documentation, see [google-ai-edge/gallery](https://github.com/google-ai-edge/gallery).
 
-| **Install the app today from Google Play** | **Install the app today from App Store** | **Download for macOS** |
-| :--- | :--- | :--- |
-| <a href='https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery'><img alt='Get it on Google Play' height="120" src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png'/></a> | <a href="https://apps.apple.com/us/app/google-ai-edge-gallery/id6749645337?itscg=30200&itsct=apps_box_badge&mttnsubad=6749645337" style="display: inline-block;"> <img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1771977600" alt="Download on the App Store" style="width: 244px; height: 88px; vertical-align: middle; object-fit: contain;" /></a> | <a href="https://dl.google.com/google-ai-edge-gallery/macos/dmg/GoogleAIEdgeGallery-0.1.0.dmg"><img alt='Download for macOS' width="257" height="97" src="https://github.com/user-attachments/assets/29c70795-93b3-4e8b-8752-0cad4e413182" /></a> |
+## Main changes from Google AI Edge Gallery 1.0.23
 
-For users without Google Play access, install the apk from the [**latest release**](https://github.com/google-ai-edge/gallery/releases/latest/)
+- **Package name.** Model Shelf has its own package name, `io.github.johnrocky.modelshelf`, so it installs as a separate app next to Google AI Edge Gallery ([app/build.gradle.kts](Android/src/app/build.gradle.kts)). The app's source code keeps upstream's Kotlin package, `com.google.ai.edge.gallery`.
+- **The shelf.** The app loads the shelf from Hugging Face when you open it, and shows the last saved copy when Hugging Face does not answer ([LiveList.kt](Android/src/app/src/main/java/com/google/ai/edge/gallery/huggingface/LiveList.kt)). The settings the app uses for a file come from the `litert_lm:` block of its model card, or from the `litertlm_manifest.json` in its repository when the card has no such block; a block without a `variants` list takes each file's entries from the manifest. A file is on the main shelf only when its model card or manifest has a `checked` entry for Android with at least 3 runs and the same `top_k`, `top_p` and `temperature` that the app will use. Other files that the app lists for your phone are under "Folded: not checked on a phone".
+- **Local API.** Other apps on the phone can use your downloaded models through a local API at `http://127.0.0.1:11434`, which accepts Ollama-style and OpenAI-style requests ([ApiServer.kt](Android/src/app/src/main/java/com/google/ai/edge/gallery/server/ApiServer.kt)). An app gets access after it asks and you tap Allow ([ConnectActivity.kt](Android/src/app/src/main/java/com/google/ai/edge/gallery/server/ConnectActivity.kt)). Settings > Local API can also copy a token for a computer you control ([LocalApiActivity.kt](Android/src/app/src/main/java/com/google/ai/edge/gallery/server/LocalApiActivity.kt)). The [caller sample](Android/samples/caller/README.md) shows how an app connects.
+- **Download check.** For every file on the shelf, folded or not, the app checks each download against the size and SHA-256 that Hugging Face publishes for the file, or else those in the repository's `litertlm_manifest.json` ([DownloadIntegrity.kt](Android/src/app/src/main/java/com/google/ai/edge/gallery/worker/DownloadIntegrity.kt)). A value that neither source gives is not checked. A file that does not match is deleted, and the download fails.
+- **Report.** Each text answer from a model has a Report button, which sends a report to the developer only when you tap Send ([ReportAnswerDialog.kt](Android/src/app/src/main/java/com/google/ai/edge/gallery/ui/common/ReportAnswerDialog.kt)).
+- **Analytics and usage logs.** The app has no analytics: the analytics calls kept from upstream send nothing ([Analytics.kt](Android/src/app/src/main/java/com/google/ai/edge/gallery/Analytics.kt)). Two libraries from Google inside the app, MediaPipe Tasks and datatransport, still try to send usage logs. In the app's network security configuration, the hosts they send to are pinned to a key that no certificate has, so each connection fails before any log is sent ([network_security_config.xml](Android/src/app/src/main/res/xml/network_security_config.xml)).
+- **Features left out.** Instant Media Search (Smart Album in the source), Tiny Garden and Mobile Actions do not appear in the app. The permissions that Instant Media Search needed to read the photo and video library are removed ([AndroidManifest.xml](Android/src/app/src/main/AndroidManifest.xml)). The built-in mood tracker skill is removed.
 
+## Build from source
 
-## App Preview
+You need JDK 17 or JDK 21 and the Android SDK. Set `JAVA_HOME` to the JDK and `ANDROID_HOME` to the Android SDK folder. The app compiles against SDK Platform 37.
 
-<img width="480" alt="01" src="https://github.com/user-attachments/assets/a270ffe9-c557-4f7d-8af1-209868a5cc95" />
-<img width="480" alt="02" src="https://github.com/user-attachments/assets/9480e21a-3545-41b3-945a-29fdf9be3b8d" />
-<img width="480" alt="03" src="https://github.com/user-attachments/assets/d82796c0-4072-4a99-bbe9-bbf3a9e314ff" />
-<img width="480" alt="04" src="https://github.com/user-attachments/assets/2bd59bc5-4b20-4f7a-b44f-6fc3cd217d22" />
-<img width="480" alt="05" src="https://github.com/user-attachments/assets/ebff12e8-60d5-4efa-96dd-2eaa5f5457c4" />
-<img width="480" alt="06" src="https://github.com/user-attachments/assets/c4891c86-e114-44cf-be99-5f948fc77bc3" />
-<img width="480" alt="07" src="https://github.com/user-attachments/assets/7f690bba-fcf9-4926-9142-c4176dc04672" />
-<img width="480" alt="08" src="https://github.com/user-attachments/assets/31f1d25f-f1ec-41bf-bb39-1c5f9a36223d" />
+```sh
+cd Android/src
+./gradlew :app:assembleDebug
+```
 
-## ✨ Core Features
-
-* **Agent Skills**: Transform your LLM from a conversationalist into a proactive assistant. Use the Agent Skills tile to augment model capabilities with tools like Wikipedia for fact-grounding, interactive maps, and rich visual summary cards. You can even load modular skills from a URL or browse community contributions on GitHub Discussions.
-
-* **AI Chat with ASR & TTS**: Talk to your model instead of typing. Tap the mic button to dictate your message with on-device speech recognition, and tap the speaker on any reply (or turn on auto-play) to hear it read aloud. Choose your speech recognition and text-to-speech engines, voices, and languages in the chat's Audio settings.
-
-* **XR Language Teacher**: Learn a new language from the world around you. Point your camera at an object and ask about it by image, voice, or text. Your AI teacher answers in the language you're learning, reads the answer aloud, and turns key words into vocabulary cards you can save and study later. Use it on your phone, or hands-free with supported Android XR glasses.
-
-* **Instant Media Search**: Explore your photo library (or built-in sample media) with fast, search-as-you-type natural language queries and image-to-image similarity matching—with zero cloud roundtrips.
-
-* **Video Moment Finder**: Pinpoint exact moments inside videos using natural language descriptions. Jump straight to highlighted timestamps on an interactive timeline, trim clips, and save or export your favorite moments
-
-* **Ask Image**: Use multimodal power to identify objects, solve visual puzzles, or get detailed descriptions using your device’s camera or photo gallery.
-
-* **Audio Scribe**: Transcribe and translate voice recordings into text in real-time using high-efficiency on-device language models.
-
-* **Prompt Lab**: A dedicated workspace to test different prompts and single-turn use cases with granular control over model parameters like temperature and top-k.
-
-* **Mobile Actions**: Unlock offline device controls and automated tasks powered entirely by a finetune of FunctionGemma 270m.
-
-* **Tiny Garden**: A fun, experimental mini-game that uses natural language to plant and harvest a virtual garden using a finetune of FunctionGemma 270m.
-
-* **Model Management & Benchmark**: Gallery is a flexible sandbox for a wide variety of open-source models. Easily download models from the list or load your own custom models. Manage your model library effortlessly and run benchmark tests to understand exactly how each model performs on your specific hardware.
-
-* **100% On-Device Privacy**: All model inferences happen directly on your device hardware. No internet is required, ensuring total privacy for your prompts, images, and sensitive data.
-
-## 🏁 Get Started in Minutes!
-
-1. **Check OS Requirement**: Android 12 and up, and iOS 17 and up.
-2.  **Download the App:**
-    - Install the app from [Google Play](https://play.google.com/store/apps/details?id=com.google.ai.edge.gallery) or [App Store](https://apps.apple.com/us/app/google-ai-edge-gallery/id6749645337).
-    - For users without Google Play access: install the apk from the [**latest release**](https://github.com/google-ai-edge/gallery/releases/latest/)
-3.  **Install & Explore:** For detailed installation instructions (including for corporate devices) and a full user guide, head over to our [**Project Wiki**](https://github.com/google-ai-edge/gallery/wiki)!
-
-## 🛠️ Technology Highlights
-
-*   **Google AI Edge:** Core APIs and tools for on-device ML.
-*   **LiteRT:** Lightweight runtime for optimized model execution.
-*   **Hugging Face Integration:** For model discovery and download.
-
-## ⌨️ Development
-
-Check out the [development notes](DEVELOPMENT.md) for instructions about how to build the app locally.
-
-## 🤝 Feedback
-
-This is an **experimental Beta release**, and your input is crucial!
-
-*   🐞 **Found a bug?** [Report it here!](https://github.com/google-ai-edge/gallery/issues/new?assignees=&labels=bug&template=bug_report.md&title=%5BBUG%5D)
-*   💡 **Have an idea?** [Suggest a feature!](https://github.com/google-ai-edge/gallery/issues/new?assignees=&labels=enhancement&template=feature_request.md&title=%5BFEATURE%5D)
-
-## 📄 License
-
-Licensed under the Apache License, Version 2.0. See the [LICENSE](LICENSE) file for details.
-
-## 🔗 Useful Links
-
-*   [**Project Wiki (Detailed Guides)**](https://github.com/google-ai-edge/gallery/wiki)
-*   [Hugging Face LiteRT Community](https://huggingface.co/litert-community)
-*   [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM)
-*   [Google AI Edge Documentation](https://ai.google.dev/edge)
+It writes `Android/src/app/build/outputs/apk/debug/app-debug.apk`: a debuggable APK of Model Shelf 1.0.23.1 with native code for arm64-v8a and x86_64.
