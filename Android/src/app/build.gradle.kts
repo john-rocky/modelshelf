@@ -138,6 +138,7 @@ android {
 
   defaultConfig {
     applicationId = "io.github.johnrocky.modelshelf"
+    ndk { abiFilters += setOf("arm64-v8a", "x86_64") }
     minSdk = 31
     targetSdk = 37
     versionCode = 52
@@ -204,6 +205,7 @@ android {
 // Model Shelf: the JVM tests run on Java 21: the LiteRT-LM classes (Contents, Conversation) are Java
 // 21 class files, which a Java 17 test JVM cannot load.
 tasks.withType<Test>().configureEach {
+  systemProperty("modelshelf.packagedAbis", android.defaultConfig.ndk.abiFilters.sorted().joinToString(","))
   javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
 }
 
