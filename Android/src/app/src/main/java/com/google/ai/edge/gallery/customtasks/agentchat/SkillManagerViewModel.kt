@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.QrCode
-import androidx.compose.material.icons.outlined.SentimentVerySatisfied
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.gallery.R
@@ -65,13 +64,6 @@ fun getTryOutChips(context: Context): List<SkillTryOutChip> =
       label = context.getString(R.string.skill_chip_schedule_reminder_label),
       prompt = "Set a daily reminder at 9am to check my schedule for today.",
       skillName = "schedule-notification",
-    ),
-    SkillTryOutChip(
-      icon = Icons.Outlined.SentimentVerySatisfied,
-      label = context.getString(R.string.skill_chip_track_mood_label),
-      prompt =
-        "Log yesterday's mood as 2 because it was raining quite heavily, and log today's mood as 9 because I had a great time playing pickleball again. Then show me my mood dashboard.",
-      skillName = "mood-tracker",
     ),
     SkillTryOutChip(
       icon = Icons.Outlined.Lightbulb,

@@ -237,6 +237,7 @@
   <string name="settings_dialog_learn_more_title" translatable="true" description="Header for the section of the Settings dialog that links to the LiteRT community page and the Gemma 4 page. [CHAR_LIMIT=30]">Learn more</string>
   <string name="settings_dialog_tos_title" translatable="true" description="Header for the Terms of Service section in the Settings dialog. [CHAR_LIMIT=30]">Terms of service</string>
   <string name="settings_dialog_view_app_terms_of_service" translatable="true" description="Button label to open and read the application's terms of service. [CHAR_LIMIT=30]">View App Terms of Service</string>
+  <string name="settings_dialog_privacy_policy" translatable="true" description="Link text for the Model Shelf privacy policy in Settings. [CHAR_LIMIT=30]">Privacy policy</string>
   <string name="settings_dialog_gemma_prohibited_use_policy" translatable="true" description="Link text pointing to the Gemma model's prohibited use policy document. [CHAR_LIMIT=44]">Gemma Prohibited Use Policy</string>
   <string name="settings_dialog_firebase_analytics_title" translatable="true" description="Title for the settings toggle control to opt-in/out of analytics tracking. [CHAR_LIMIT=31]">Firebase Analytics</string>
   <string name="settings_dialog_firebase_analytics_description" translatable="true" description="Description for the Firebase Analytics toggle explaining that it helps improve the app. [CHAR_LIMIT=90]">Send usage data to help improve AI Edge Gallery</string>
@@ -1632,8 +1633,6 @@
   <string name="skill_chip_interactive_map_label" translatable="true" description="Label for the Interactive Map skill chip. [CHAR_LIMIT=25]">Interactive Map</string>
   <!-- Label for the Schedule Reminder skill chip. [CHAR_LIMIT=20] -->
   <string name="skill_chip_schedule_reminder_label" translatable="true" description="Label for the Schedule Reminder skill chip. [CHAR_LIMIT=30]">Schedule Reminder</string>
-  <!-- Label for the Track my mood skill chip. [CHAR_LIMIT=20] -->
-  <string name="skill_chip_track_mood_label" translatable="true" description="Label for the Track my mood skill chip. [CHAR_LIMIT=22]">Track my mood</string>
   <!-- Label for the Learn something new skill chip. [CHAR_LIMIT=20] -->
   <string name="skill_chip_learn_something_new_label" translatable="true" description="Label for the Learn something new skill chip. [CHAR_LIMIT=32]">Learn something new</string>
   <!-- Label for the Query Wikipedia skill chip. [CHAR_LIMIT=20] -->

@@ -83,6 +83,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.ai.edge.gallery.BuildConfig
 import com.google.ai.edge.gallery.R
+import com.google.ai.edge.gallery.common.ProjectConfig
 import com.google.ai.edge.gallery.proto.Theme
 import com.google.ai.edge.gallery.services.asr.AsrEngineType
 import com.google.ai.edge.gallery.ui.common.ClickableLink
@@ -440,6 +441,12 @@ fun SettingsDialog(
             OutlinedButton(onClick = { showTos = true }) {
               Text(stringResource(R.string.settings_dialog_view_app_terms_of_service))
             }
+            ClickableLink(
+              url = ProjectConfig.privacyPolicyUrl,
+              linkText = stringResource(R.string.settings_dialog_privacy_policy),
+              textAlign = TextAlign.Start,
+              modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            )
             ClickableLink(
               url = "https://ai.google.dev/gemma/terms",
               linkText = stringResource(R.string.tos_dialog_title_gemma),

@@ -20,6 +20,8 @@ import androidx.core.net.toUri
 import net.openid.appauth.AuthorizationServiceConfiguration
 
 object ProjectConfig {
+  const val privacyPolicyUrl = "https://john-rocky.github.io/modelshelf/privacy.html"
+
   // Hugging Face Client ID.
   //
   const val clientId = "REPLACE_WITH_YOUR_CLIENT_ID_IN_HUGGINGFACE_APP"
