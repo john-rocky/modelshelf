@@ -24,6 +24,11 @@ import com.google.gson.annotations.SerializedName
 
 private const val TAG = "AGModelAllowlist"
 
+// Google publishes this file for the upstream Gallery version on which Model Shelf is based.
+internal const val GOOGLE_MODEL_ALLOWLIST_VERSION = "1_0_23"
+internal const val GOOGLE_MODEL_ALLOWLIST_URL =
+  "https://raw.githubusercontent.com/google-ai-edge/gallery/refs/heads/main/model_allowlists/$GOOGLE_MODEL_ALLOWLIST_VERSION.json"
+
 /**
  * Returns the base file name of a file [path] relative to a model repo root, e.g.
  * "subfolder/model.litertlm" -> "model.litertlm". Downloaded files are stored on device under their

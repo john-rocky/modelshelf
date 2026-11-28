@@ -19,9 +19,9 @@ package com.google.ai.edge.gallery.server
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
-import com.google.ai.edge.gallery.BuildConfig
 import com.google.ai.edge.gallery.common.getModelStorageDir
 import com.google.ai.edge.gallery.data.AllowedModel
+import com.google.ai.edge.gallery.data.GOOGLE_MODEL_ALLOWLIST_VERSION
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.data.ModelAllowlist
 import com.google.ai.edge.gallery.data.ModelType
@@ -133,7 +133,7 @@ class ApiModelCatalog(private val context: Context) {
           null
         }
       }
-    val listName = "Google's model list (model_allowlists/${BuildConfig.VERSION_NAME.replace('.', '_')}.json)"
+    val listName = "Google's model list (model_allowlists/$GOOGLE_MODEL_ALLOWLIST_VERSION.json)"
     for (allowed in allowlist?.models.orEmpty()) {
       if (allowed.disabled == true) continue
       val speech = toAsrEntry(allowed, listName)
