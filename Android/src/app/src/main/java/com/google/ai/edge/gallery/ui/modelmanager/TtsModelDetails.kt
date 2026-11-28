@@ -422,7 +422,7 @@ private fun SupplementaryNoticePanel(
 
 /**
  * Opens [url]: a Play Store page in the Play Store app, another page in a Custom Tab
- * (openExternalPage, D-614 round 10d).
+ * (openExternalPage).
  */
 private fun openUrl(context: Context, url: String) {
   openExternalPage(context, url)

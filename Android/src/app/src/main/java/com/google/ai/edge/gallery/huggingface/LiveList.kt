@@ -58,7 +58,7 @@ import kotlinx.coroutines.withContext
  *    block copies the manifest's names and nesting (`model.*` at the top, `variants[]` as is), so
  *    one reader serves both,
  * 3. the app's defaults (Gallery's sampler, CPU then GPU).
- * Rules decided by the D-614 window (2026-11-08):
+ * The shelf applies these rules when choosing models and defaults:
  * - the first accelerator is the backend of the variant's `recommended[]` row for this phone
  *   (android, `soc` = Build.SOC_MODEL), else its `default_backend`, then the rest of `backends`,
  * - a file whose `min_runtime_version` is newer than the app's LiteRT-LM stays listed and says
@@ -274,7 +274,7 @@ class LiveListClient(private val cacheDir: File) {
         }
       }
 
-      // The recommended[] rows are matched by this value (decision 1 of 15:4x).
+      // The recommended[] rows are matched by this value.
       Log.i(
         TAG,
         "Shelf: this phone's Build.SOC_MODEL is '${Build.SOC_MODEL}' (matched as '$SOC'), " +
@@ -634,7 +634,7 @@ class LiveListClient(private val cacheDir: File) {
       "${row.int("runs") ?: 0} runs)"
 
   /**
-   * The accelerator order of one file and why (decision 3 of 13:4x, decision 1 of 15:4x): the
+   * The accelerator order of one file and why: the
    * backend of the file's `recommended[]` row for this phone first, else `default_backend`, then
    * the rest of `backends`. The row for this phone is the android row whose `soc` equals
    * Build.SOC_MODEL (case ignored). A file with one android row that names no `soc` takes that

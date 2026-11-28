@@ -58,7 +58,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /**
- * Model Shelf, D-614 round 10e, line P: the app's links inside a Compose Dialog or sheet.
+ * The app's links inside a Compose Dialog or sheet.
  *
  * A Dialog or sheet is a window of its own, and Compose provides a plain UriHandler again in each
  * window, so the handler provided at the activity's root does not reach it. A link there must still

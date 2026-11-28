@@ -209,8 +209,8 @@ class MainActivity : Activity() {
    * Started with [EXTRA_OPEN_LINK] = a Model Shelf link (its scheme is Model Shelf's package name), it
    * opens the link from this activity the way a browser opens a tapped link: ACTION_VIEW with the
    * BROWSABLE category and no FLAG_ACTIVITY_NEW_TASK, so Android starts the target in this app's task
-   * unless the target says otherwise. A debuggable build's test harness only (D-614 round 10c, the path
-   * of a link opened from another app).
+   * unless the target says otherwise. The debug-only harness exercises the path
+   * of a link opened from another app.
    */
   private fun openLinkHarness(intent: Intent?) {
     val link = intent?.getStringExtra(EXTRA_OPEN_LINK) ?: return

@@ -42,8 +42,8 @@ plugins {
 // make a signed release (assembleRelease, bundleRelease and the packaging and signing tasks under them)
 // stop before any task runs, with one sentence. They also stop when the key is the debug key (its alias,
 // its file, or its certificate "Android Debug") and when Android Studio's signing properties
-// (android.injected.signing.*) are set: those sign with a key this file does not check (D-614 round 10d,
-// review finding 15). The values are read on every Gradle run; a properties file that cannot be read
+// (android.injected.signing.*) are set: those sign with a key this file does not check.
+// The values are read on every Gradle run; a properties file that cannot be read
 // stops only the release tasks. Pass the passwords through the environment or the file: a
 // -Pmodelshelf.release.storePassword=... argument shows in the process list and the shell's history.
 val releaseSigningKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
@@ -53,7 +53,7 @@ val releaseSigningFile: File =
       ?: System.getenv("MODELSHELF_RELEASE_SIGNING")?.takeIf { it.isNotBlank() }
       ?: "${System.getProperty("user.home")}/.modelshelf/release-signing.properties"
   )
-// A properties file that cannot be read: it stops the release tasks only (D-614 round 10d).
+// A properties file that cannot be read: it stops the release tasks only.
 val releaseSigningUnreadable: List<String> =
   if (!releaseSigningFile.isFile) emptyList()
   else
@@ -253,8 +253,8 @@ dependencies {
   implementation(libs.camerax.view)
   implementation(libs.openid.appauth)
   // Model Shelf: the Custom Tabs of openExternalPage. Declared here, at the version AppAuth brought
-  // in before (1.3.0): a library that only comes through another one goes when that one goes (round
-  // 10d; the same trap as androidx.documentfile when Firebase went).
+  // in before (1.3.0): a library that only comes through another one goes when that one goes,
+  // as happened to androidx.documentfile when Firebase was removed.
   implementation(libs.androidx.browser)
   implementation(libs.androidx.splashscreen)
   implementation(libs.protobuf.javalite)
@@ -287,7 +287,7 @@ dependencies {
   implementation(libs.mcp.kotlin.sdk)
   implementation(libs.ktor.client.android)
   implementation(libs.ktor.client.core)
-  // Model Shelf: the local API (DESIGN.md §g). No class of ktor-server-core or ktor-server-cio
+  // Model Shelf: the local API. No class of ktor-server-core or ktor-server-cio
   // 3.4.3 refers to jansi (desktop console colors, with native libraries for other systems).
   implementation(libs.ktor.server.cio) { exclude(group = "org.fusesource.jansi", module = "jansi") }
   implementation(libs.tasks.vision)

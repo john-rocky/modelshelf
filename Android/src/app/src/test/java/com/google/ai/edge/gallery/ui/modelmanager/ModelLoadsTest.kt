@@ -38,7 +38,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The loads and clean-ups of the screens' models (D-614 round 10d, review findings 2 and 4) on
+ * The loads and clean-ups of the screens' models on
  * [ModelLoads], the code of the model manager, with a task whose engine closes the way the app's
  * chat engine closes: the model reads loaded until the close ends.
  */
@@ -111,7 +111,7 @@ class ModelLoadsTest {
   private fun Model.loaded(): Boolean =
     initStatusFlow.value is Model.InitializationStatus.Initialized && instance != null
 
-  // Finding 2: the screen of model M is left and, about 0.1 s later (in the logs), a screen of M
+  // The screen of model M is left and, about 0.1 s later (in the logs), a screen of M
   // loads it again while M's engine still closes. At 35e5905 the load saw M "loaded" and skipped, and
   // the close then left M with no engine and no session: that chat's next question crashed. After:
   // the load waits for the clean-up of the screen that was left, then loads M.
@@ -147,7 +147,7 @@ class ModelLoadsTest {
     )
   }
 
-  // Finding 4: the screen of model T is left while the chat of model L (after T in the task's list)
+  // The screen of model T is left while the chat of model L (after T in the task's list)
   // starts loading. At 35e5905 the clean-up loop reached L while L loaded and marked it to be cleaned
   // up after its load, so L ended "Model cleaned up after initialization" with its engine alive.
   // After: L's load waits for the clean-up of the screen that was left, and L ends loaded.

@@ -22,7 +22,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The numbers the round 10b record fixed before the run (item 4). */
+/** Expected memory thresholds, including the available-memory boundary for Kokoro on Pixel 8a. */
 class MemoryRuleTest {
   @Test
   fun pixel8aUnloadsUnderTheLineTheRecordWrote() {

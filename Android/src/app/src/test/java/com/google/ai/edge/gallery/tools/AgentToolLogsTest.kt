@@ -42,7 +42,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 
 /**
- * Model Shelf, D-614 round 10e, line R1: Agent Chat's tools write no argument, result or script
+ * Agent Chat's tools write no argument, result or script
  * data of the user to the log, in any build: a tool's name and lengths only.
  */
 @RunWith(AndroidJUnit4::class)

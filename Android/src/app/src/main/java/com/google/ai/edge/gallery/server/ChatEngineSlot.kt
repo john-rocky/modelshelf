@@ -48,11 +48,11 @@ class ChatEngineSlot<K : Any, I : Any>(
   private var making = false
   private val live = IdentityHashMap<I, K>()
 
-  // Model Shelf (D-614 round 10d): the owner of the engine being made, and whether its screen went
+  // Model Shelf: the owner of the engine being made, and whether its screen went
   // away while it was made ([screensGone]); and whether a link holds the slot ([hold]).
   private var makingOwner: K? = null
   private var makingGone = false
-  // Volatile: [release] runs on the main thread and takes no lock (review finding 11).
+  // Volatile: [release] runs on the main thread and takes no lock.
   @Volatile private var held = false
 
   /** What [make] did. */
@@ -113,8 +113,7 @@ class ChatEngineSlot<K : Any, I : Any>(
       val engine = create()
       lock.withLock {
         if (makingGone) {
-          // Model Shelf: its screen is gone for good; no screen would ever close it (D-614 round
-          // 10d, review finding 10).
+          // Model Shelf: its screen is gone for good; no screen would ever close it.
           closeEngine(owner, engine)
           return Result.Gone(owner)
         }
@@ -145,8 +144,8 @@ class ChatEngineSlot<K : Any, I : Any>(
 
   /**
    * Model Shelf: starts a turn on [engine] under the slot's lock: [start] raises the engine's
-   * "answering" mark, so [make], [anyAnswering] and [hold] see it before anything is sent (D-614
-   * round 10d, review finding 7). Returns null, and [start] does not run, when the engine is not
+   * "answering" mark, so [make], [anyAnswering] and [hold] see it before anything is sent.
+   * Returns null, and [start] does not run, when the engine is not
    * alive (closed) or the slot is held.
    */
   fun <R> startTurn(engine: I, start: () -> R): R? =

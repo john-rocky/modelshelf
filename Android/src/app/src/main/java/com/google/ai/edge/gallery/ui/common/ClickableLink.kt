@@ -131,7 +131,7 @@ private fun logResourceLinkClick(url: String) {
 
 /**
  * Returns a [TrackableUriHandler] wrapping this window's page handler (Model Shelf:
- * [rememberExternalPageUriHandler], D-614 round 10e), or the current handler itself if it already
+ * [rememberExternalPageUriHandler]), or the current handler itself if it already
  * tracks clicks, so nested usages never log the same click twice.
  */
 @Composable

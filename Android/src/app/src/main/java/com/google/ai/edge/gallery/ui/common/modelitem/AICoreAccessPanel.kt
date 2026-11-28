@@ -104,7 +104,7 @@ fun ModelUnavailabilityPanel(unavailability: ModelUnavailability, fallbackGuideU
           R.string.aicore_access_panel_button
         }
       TextButton(
-        // Model Shelf: in a Custom Tab (openExternalPage, D-614 round 10d).
+        // Model Shelf: in a Custom Tab (openExternalPage).
         onClick = { openExternalPage(context, guideUrl) },
         contentPadding = PaddingValues(horizontal = 8.dp),
       ) {

@@ -174,7 +174,7 @@ fun ChatView(
   }
 
   // Initialize model when model/download state changes.
-  // Model Shelf: a screen a link replaces loads nothing while it slides out (D-614 round 10d).
+  // Model Shelf: a screen a link replaces loads nothing while it slides out.
   val screenLeft = LocalModelScreenLeft.current
   val curDownloadStatus = modelManagerUiState.modelDownloadStatus[selectedModel.name]
   LaunchedEffect(curDownloadStatus, selectedModel.name) {

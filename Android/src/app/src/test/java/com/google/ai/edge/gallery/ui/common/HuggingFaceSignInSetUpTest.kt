@@ -34,7 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * Model Shelf, D-614 round 11, line H: what counts as a Hugging Face OAuth app in [ProjectConfig],
+ * What counts as a Hugging Face OAuth app in [ProjectConfig],
  * and that a build with one still starts the sign-in as before (the gate stops it only when there
  * is none; [HuggingFaceSignInGateTest] covers that side).
  */

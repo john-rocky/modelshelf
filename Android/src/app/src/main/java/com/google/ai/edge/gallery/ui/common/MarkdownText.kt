@@ -60,7 +60,7 @@ fun MarkdownText(
   linkColor: Color = MaterialTheme.customColors.linkColor,
 ) {
   // Model Shelf: the markdown library opens its links through the composition's UriHandler, in a
-  // Dialog or a sheet too (D-614 round 10e).
+  // Dialog or a sheet too.
   ProvideExternalPageUriHandler {
     ProvideTextStyle(
       value = markdownBodyTextStyle(smallFontSize = smallFontSize, textColor = textColor)

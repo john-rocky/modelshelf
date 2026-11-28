@@ -174,7 +174,7 @@ fun GalleryNavHost(
   val modelManagerUiState by modelManagerViewModel.uiState.collectAsState()
 
   // Model Shelf: links and the model manager open model screens one way (LinkHandling.kt), one at a
-  // time (D-614 round 10d).
+  // time.
   val linkContext = LocalContext.current
   var linkSentence by remember { mutableStateOf<String?>(null) }
   val linkScope = rememberCoroutineScope()
@@ -324,7 +324,7 @@ fun GalleryNavHost(
     ) { backStackEntry ->
       val modelName = backStackEntry.arguments?.getString("modelName") ?: ""
       val taskId = backStackEntry.arguments?.getString("taskId") ?: ""
-      // Model Shelf: a question a link brought to this open screen (it stays; D-614 round 10d) comes
+      // Model Shelf: a question a link brought to this open screen (which stays open) comes
       // in place of the route's own.
       val linkQuery by modelManagerViewModel.linkQuery.collectAsState()
       val queryParam =
@@ -333,7 +333,7 @@ fun GalleryNavHost(
       val scope = rememberCoroutineScope()
       val context = LocalContext.current
 
-      // Model Shelf: set when a link (or the model manager) replaces this screen (D-614 round 10d).
+      // Model Shelf: set when a link (or the model manager) replaces this screen.
       val screenLeft =
         remember(backStackEntry) {
           backStackEntry.savedStateHandle.getStateFlow(MODEL_SCREEN_LEFT_KEY, false)
@@ -581,7 +581,7 @@ fun GalleryNavHost(
   // Model Shelf: MainActivity is singleTask (one screen, so one chat engine), so a link that comes
   // while the screen runs arrives through onNewIntent. The links wait in the model manager's inbox
   // and are read here one at a time, in the order they came, off the composition: opening a link's
-  // screen may first wait for the open chat's engine to close (D-614 round 10d).
+  // screen may first wait for the open chat's engine to close.
   LaunchedEffect(Unit) {
     // Wait until the model manager has been initialized and the tasks are available.
     modelManagerViewModel.uiState.first { it.tasks.isNotEmpty() }
@@ -645,7 +645,7 @@ private fun CustomTaskScreen(
   BackHandler { handleNavigateUp() }
 
   // Initialize model when model/download state changes.
-  // Model Shelf: a screen a link replaces loads nothing while it slides out (D-614 round 10d).
+  // Model Shelf: a screen a link replaces loads nothing while it slides out.
   val screenLeft = LocalModelScreenLeft.current
   val curDownloadStatus = modelManagerUiState.modelDownloadStatus[selectedModel.name]
   LaunchedEffect(curDownloadStatus, selectedModel.name) {
@@ -806,7 +806,7 @@ private class NavLinkScreens(
   }
 
   // The gate holds the chat-engine slot until endGate: no answer starts while the open screen is
-  // replaced (D-614 round 10d).
+  // replaced.
   override fun gate(model: Model): String? = LlmChatModelHelper.holdForLinkedScreen(context, model)
 
   override fun endGate() = LlmChatModelHelper.releaseLinkedScreenHold()

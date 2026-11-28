@@ -101,7 +101,7 @@ internal interface LinkScreens {
 internal const val LINK_OPENS_NOTHING = "This link does not open a screen of Model Shelf."
 
 /**
- * Handles a link: opens its screen, or says why not (D-614 round 10d).
+ * Handles a link: opens its screen, or says why not.
  *
  * - `<scheme>://model/<task id>/<model name>[?query=…]`: the task must be one of the app's and list
  *   the model; `<scheme>://<task id>[?query=…]`: the task's first downloaded model (else its first);
@@ -110,7 +110,7 @@ internal const val LINK_OPENS_NOTHING = "This link does not open a screen of Mod
  *   top already.
  * - Anything else opens nothing and the user reads [LINK_OPENS_NOTHING].
  *
- * No log line carries the link or its question (review finding 14): the lines name only a task id
+ * No log line carries the link or its question: the lines name only a task id
  * and a model name of the app.
  */
 internal suspend fun handleLink(link: LinkParts, screens: LinkScreens) {
@@ -155,23 +155,23 @@ internal suspend fun handleLink(link: LinkParts, screens: LinkScreens) {
 /**
  * The model manager opens [model] under [task]: the same way as a link (the gate, and the open
  * model screen is left first), so the manager can no longer stack a screen on a chat or replace a
- * chat's session with a refused load (review finding 3).
+ * chat's session with a refused load.
  */
 internal suspend fun openModelFromManager(task: Task, model: Model, screens: LinkScreens) {
   openModelScreen(task, model, query = null, label = "The model manager", screens = screens)
 }
 
 /**
- * Model Shelf: the one way a link or the model manager opens a model screen (D-614 round 10d). The
+ * Model Shelf: the one way a link or the model manager opens a model screen. The
  * app keeps one model screen: a second one on top shared the first one's model object, engine and
- * executor session, and leaving either broke the other (review findings 1-4).
+ * executor session, and leaving either broke the other.
  *
  * - The open model screen is [task]'s with [model]: it stays (the manager or anything above it
  *   closes); a question goes to it, and Agent Chat asks the user before sending it.
  * - Else the gate: while a chat engine answers, or the local API holds [model]'s file while a chat
  *   engine is alive, nothing changes and the user reads the gate's sentence.
  * - Else the open model screen is left the way Back leaves it (its models cleaned up, waited for),
- *   [model] is selected (so the new screen loads it and nothing else, finding 6), and [task]'s
+ *   [model] is selected (so the new screen loads it and nothing else), and [task]'s
  *   screen of [model] replaces the open one.
  */
 internal suspend fun openModelScreen(
@@ -189,7 +189,7 @@ internal suspend fun openModelScreen(
     return
   }
   // The gate takes the chat-engine slot's lock, under which an engine may be closing: never on the
-  // main thread (review finding 11).
+  // main thread.
   val sentence = withContext(Dispatchers.Default) { screens.gate(model) }
   if (sentence != null) {
     screens.log(Log.INFO, "$label: no screen opens ($sentence)")
@@ -238,8 +238,8 @@ private fun navigateOrSay(
 
 /**
  * Model Shelf: where the links of the intents that reached the activity wait until the screens read
- * them, in the order they came (D-614 round 10d: one place before, so a link that came before the
- * screens read the last one replaced it and the first was lost, review finding 13). An intent with
+ * them in arrival order. With a single pending slot, a second link could overwrite the first
+ * before the screens read it. An intent with
  * no link takes nothing away.
  */
 class LinkInbox<T : Any> {
@@ -261,7 +261,7 @@ class LinkInbox<T : Any> {
  * Model Shelf: whether the model screen around a composable is being left because a link (or the
  * model manager) replaces it. Its model-load effects then start nothing: while it slides out it
  * still sees the model selected for the screen that replaces it, and would load that model under
- * its own task (D-614 round 10d).
+ * its own task.
  */
 val LocalModelScreenLeft = staticCompositionLocalOf<() -> Boolean> { { false } }
 

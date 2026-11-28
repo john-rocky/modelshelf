@@ -24,7 +24,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /**
- * Model Shelf, D-614 round 11, line G: Tiny Garden and Mobile Actions are not registered as tasks.
+ * Tiny Garden and Mobile Actions are not registered as tasks.
  *
  * Both models need a Hugging Face sign-in and a gated repo's agreement, which this build does not
  * have, so the two tasks stay off the home screen. Their code stays in the tree; the registration

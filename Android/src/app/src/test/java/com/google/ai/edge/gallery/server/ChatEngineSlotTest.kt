@@ -29,7 +29,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * One chat engine per process (D-614 round 10c): the slot the app's chat makes its engines through.
+ * One chat engine per process: the slot the app's chat makes its engines through.
  * EngineOwnership is global: every test uses its own names and paths.
  */
 class ChatEngineSlotTest {
@@ -204,7 +204,7 @@ class ChatEngineSlotTest {
     assertFalse(EngineOwnership.chatHolds(path(one.name)))
   }
 
-  // Model Shelf round 10d (review finding 18): the engines created and not closed are counted (one
+  // The engines created and not closed are counted (one
   // at most at any time, one at the end), and a failure in a screen's thread fails the test.
   @Test
   fun screensOpeningChatsAtOnceNeverHaveTwoEngines() {
@@ -252,7 +252,7 @@ class ChatEngineSlotTest {
     }
   }
 
-  // Model Shelf round 10d (review finding 7): a turn's "answering" mark goes up under the slot's
+  // A turn's "answering" mark goes up under the slot's
   // lock. A turn started first makes a link's gate refuse; a gate that holds the slot first keeps
   // the turn from starting until it is released; a closed engine gets no turn.
   @Test
@@ -276,7 +276,7 @@ class ChatEngineSlotTest {
     assertNull(slot.startTurn(engine) { 1 })
   }
 
-  // Model Shelf round 10d (review finding 10): the screen of an engine still being made goes away;
+  // The screen of an engine still being made goes away;
   // the engine is closed as soon as it is made and its file is given back.
   @Test
   fun anEngineMadeAfterItsScreenIsGoneIsClosedAtOnce() {

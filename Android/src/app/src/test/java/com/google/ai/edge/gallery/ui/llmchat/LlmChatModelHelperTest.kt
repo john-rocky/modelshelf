@@ -36,8 +36,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * [LlmChatModelHelper]'s clean-up and its one chat-engine slot (D-614 round 10d, review findings 3,
- * 10 and 19), with engines that were never started: their close fails at once and no native code is
+ * [LlmChatModelHelper]'s clean-up and its one chat-engine slot,
+ * with engines that were never started: their close fails at once and no native code is
  * loaded (the slot is reached through reflection; the helper is the app's real one).
  */
 class LlmChatModelHelperTest {
@@ -72,7 +72,7 @@ class LlmChatModelHelperTest {
     return condition()
   }
 
-  // Findings 3 and 19: the clean-up of a model that has no engine (a refused load, a model closed by
+  // The clean-up of a model that has no engine (a refused load, a model closed by
   // another chat) returned at 35e5905 without calling onDone, so the error path's reload and the
   // other callers that go on in onDone stopped there. After: onDone is called.
   @Test
@@ -82,7 +82,7 @@ class LlmChatModelHelperTest {
     assertEquals("onDone calls", 1, done.get())
   }
 
-  // Finding 10: the screen goes away (the activity finishes; the local API's service keeps the
+  // The screen goes away (the activity finishes; the local API's service keeps the
   // process) while its chat engine is still being made. At 35e5905 the close saw no engine yet, and
   // the engine made afterwards stayed alive with its file reserved and no screen. After: it is
   // closed right after it is made, and its file is given back.

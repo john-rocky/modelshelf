@@ -85,14 +85,13 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
     // and forces the app to start cleanly on the Home Screen after an OS kill.
     super.onCreate(null)
 
-    // Model Shelf: the intent's extras are not read nor logged (D-614 round 10d): any app can send
-    // an extra of a class Model Shelf does not have, and reading it ended the process (review
-    // finding 9); their values reached logcat (finding 14).
+    // Model Shelf ignores the intent's extras. An app can supply an unfamiliar class whose
+    // deserialization previously crashed this process. Logging extras also exposed their values.
 
     // Model Shelf: the "deeplink" extra (Firebase Cloud Messaging's data, turned into the intent's
     // link, or an http(s) page opened in the browser with no question) is not read: the fork has no
     // Firebase and nothing in it sends the extra (the reminders' notifications put their link in
-    // the intent's data), and another app could open any page through it (D-614 round 10d).
+    // the intent's data), and another app could open any page through it.
 
     // Model Shelf: the link waits here until the screens read it. An activity made again (a
     // configuration change) gets the intent it started with again; its link was read already.
@@ -108,7 +107,7 @@ class MainActivity : ComponentActivity(), VirtualDevicePermissionsHost {
       setContent {
         GalleryTheme {
           // Model Shelf: every link a composable opens goes through openExternalPage: http(s) pages
-          // only, in a Custom Tab from this activity (D-614 round 10d).
+          // only, in a Custom Tab from this activity.
           val uriHandler = remember { ExternalPageUriHandler(this@MainActivity) }
           CompositionLocalProvider(LocalUriHandler provides uriHandler) {
           Surface(modifier = Modifier.fillMaxSize()) {

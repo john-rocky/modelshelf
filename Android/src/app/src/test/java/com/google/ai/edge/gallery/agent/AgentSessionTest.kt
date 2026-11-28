@@ -51,7 +51,7 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * The executor's one session (D-614 round 10d, review findings 1 and 3, and the round 10c race),
+ * The executor's single session during refused loads and overlapping screen transitions,
  * on the real [DefaultAgentRuntimeExecutor] and [LlmChatTask] with a helper that loads nothing.
  */
 class AgentSessionTest {
@@ -239,7 +239,7 @@ class AgentSessionTest {
     return events to thrown
   }
 
-  // Finding 1 (and 2, 3): a chat screen whose executor holds no session asks a question. At 35e5905
+  // A chat screen whose executor holds no session asks a question. At 35e5905
   // executeStream throws "Model not initialized in DefaultAgentRuntimeExecutor"; nothing catches it,
   // so the process dies with every app's local API. After: the question ends in an error event,
   // which the chat shows and answers by loading the model again.
@@ -251,7 +251,7 @@ class AgentSessionTest {
     assertTrue("no question reached a model", sessions.answeredWith.isEmpty())
   }
 
-  // Finding 3: chat A is loaded; the manager opens B under the same executor and B's load is refused
+  // Chat A is loaded; the manager opens B under the same executor and B's load is refused
   // (another chat answers, or the local API holds B). At 35e5905 the executor stored B's session
   // before the load, so A's next question went to B (and A's clean-up took B's session). After: a
   // refused load leaves the executor's session as it was.
@@ -269,7 +269,7 @@ class AgentSessionTest {
     assertTrue("A's question did not end: $events", events.any { it is AgentEvent.LoopTerminated })
   }
 
-  // The round 10c race: Back on the top screen (model T) and the chat below loads model L under the
+  // Back on the top screen (model T) and the chat below loads model L under the
   // same executor; the top screen's clean-up runs after L's load stored its session. At 35e5905 the
   // clean-up took the executor's one session whatever model it was asked about, so L's chat had no
   // session and its next question crashed. After: the clean-up of T leaves L's session and engine.

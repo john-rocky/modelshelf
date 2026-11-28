@@ -644,7 +644,7 @@ constructor(
     authService.dispose()
     // Model Shelf: the screen of these models is gone for good (its task was removed, or the
     // activity finished), so a chat engine one of them holds is closed: no chat engine outlives
-    // every screen (D-614 round 10c).
+    // every screen.
     LlmChatModelHelper.closeEnginesOf(
       models = uiState.value.tasks.flatMap { it.models },
       why = "its screen is gone",
@@ -1558,7 +1558,7 @@ constructor(
 
   /**
    * Model Shelf: a screen of [task] is left (Back, or a link that replaces it): every model of the
-   * task is cleaned up. The job ends when they all are; a load waits for it (D-614 round 10d).
+   * task is cleaned up. The job ends when they all are; a load waits for it.
    */
   fun leaveTask(context: Context, task: Task): Job {
     // A question a link brought to the screen being left stays with it.

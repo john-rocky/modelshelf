@@ -31,7 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Model Shelf, D-614 round 10d, line O2: the web pages the app opens. Only http(s) pages open, only
+ * The web pages the app opens. Only http(s) pages open, only
  * from an activity (no new task), and every web page the app opens goes through openExternalPage.
  */
 class ExternalPagesTest {
@@ -153,7 +153,7 @@ class ExternalPagesTest {
     assertEquals(openers.keys.toSortedSet(), filesWith(root, opens))
   }
 
-  // Line P3 (D-614 round 10e): a Dialog or a sheet is a window of its own, where Compose provides a
+  // A Dialog or a sheet is a window of its own, where Compose provides a
   // plain UriHandler again. These fail when an upstream merge or a new screen brings back a link
   // that depends on the window's handler.
   @Test
@@ -281,8 +281,7 @@ class ExternalPagesTest {
     return calls
   }
 
-  // The "deeplink" extra that opened any page is gone, and no extra of the intent is read
-  // (review findings 9 and 14).
+  // The "deeplink" extra that opened any page is gone, and no extra of the intent is read.
   @Test
   fun mainActivityReadsNoExtra() {
     val code = code(mainSource("MainActivity.kt"))

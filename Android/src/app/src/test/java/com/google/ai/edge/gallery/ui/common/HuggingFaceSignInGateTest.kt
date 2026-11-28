@@ -41,7 +41,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
 /**
- * Model Shelf, D-614 round 11, line H: a build without a Hugging Face OAuth app (the client id and
+ * A build without a Hugging Face OAuth app (the client id and
  * redirect URI in ProjectConfig are the REPLACE_WITH placeholders) starts no sign-in for a model
  * that needs one. It shows one sentence and starts no download; the app does not fail.
  *

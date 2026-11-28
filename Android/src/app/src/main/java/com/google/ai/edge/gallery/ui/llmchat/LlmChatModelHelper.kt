@@ -92,11 +92,11 @@ private const val ANOTHER_CHAT_ANSWERS =
 // Model Shelf: how long the answer of a screen that is gone gets to stop before its engine closes.
 private const val ANSWER_STOP_WAIT_MS = 10_000L
 
-// Model Shelf: a load whose screen went away while the engine was made (D-614 round 10d).
+// Model Shelf: a load whose screen went away while the engine was made.
 private const val SCREEN_GONE = "The screen of this chat closed while its model loaded."
 
-// Model Shelf: a question on an engine that was closed, or sent while a link replaces the screen
-// (D-614 round 10d); the chat shows it and loads its model again.
+// Model Shelf: a question on an engine that was closed, or sent while a link replaces the screen.
+// The chat shows this error and loads its model again.
 private const val CHAT_ENGINE_CLOSED = "The model of this chat was closed."
 
 /**
@@ -220,7 +220,7 @@ object LlmChatModelHelper : LlmModelHelper {
   // Indexed by model name.
   private val cleanUpListeners: MutableMap<String, CleanUpListener> = mutableMapOf()
 
-  // Model Shelf: the process's one chat engine (D-614 round 10c). Every chat engine is made here,
+  // Model Shelf: the process's one chat engine. Every chat engine is made here,
   // in initialize, through this slot, which first closes any chat engine still alive (another
   // screen's, or one a screen that is gone left behind) and closes each engine once.
   private val chatEngines =
@@ -399,7 +399,7 @@ object LlmChatModelHelper : LlmModelHelper {
       return
     }
     if (made is ChatEngineSlot.Result.Gone<*>) {
-      // Model Shelf: closed once made, its screen being gone (D-614 round 10d, review finding 10).
+      // Model Shelf: closed once made, its screen being gone.
       Log.i(TAG, "'${model.name}': $SCREEN_GONE (its engine is closed)")
       model.markInitializationFailed(SCREEN_GONE)
       metricsTracker.onModelInitialized()
@@ -421,7 +421,7 @@ object LlmChatModelHelper : LlmModelHelper {
   fun closeEnginesOf(models: Collection<Model>, why: String) {
     val owners = Collections.newSetFromMap(IdentityHashMap<Model, Boolean>())
     owners.addAll(models)
-    // An engine still being made for one of them is closed as soon as it is made (D-614 round 10d).
+    // An engine still being made for one of them is closed as soon as it is made.
     val engines = chatEngines.screensGone { it in owners }
     if (engines.isEmpty()) return
     CoroutineScope(ioDispatcher).launch {
@@ -443,7 +443,7 @@ object LlmChatModelHelper : LlmModelHelper {
    * engine is alive. When null, the chat-engine slot is held until [releaseLinkedScreenHold]; the
    * check and the hold are one step under the slot's lock: a question sent between the gate and the
    * switch of screens is not sent (it gets an error), and a question sent before the gate makes the
-   * gate say that a chat answers (D-614 round 10d, review finding 7). It may wait for the lock:
+   * gate say that a chat answers. It may wait for the lock:
    * never call it on the main thread.
    */
   fun holdForLinkedScreen(context: Context, model: Model): String? {
@@ -461,7 +461,7 @@ object LlmChatModelHelper : LlmModelHelper {
   fun releaseLinkedScreenHold() = chatEngines.release()
 
   // Model Shelf: the number of chat engines alive in this process (0 or 1), read in the device
-  // checks (D-614 round 10c, tools/r10c_engines.py).
+  // checks.
   private fun logLiveChatEngines(after: String) {
     Log.i(TAG, "Live chat engines in this process: ${chatEngines.liveCount} ($after)")
   }
@@ -546,7 +546,7 @@ object LlmChatModelHelper : LlmModelHelper {
         )
       }
     // Model Shelf: which sampler the conversation gets, to check a card's session_defaults on a
-    // phone (D-614 round 4).
+    // phone.
     Log.i(
       TAG,
       if (samplerConfig != null) {
@@ -576,7 +576,7 @@ object LlmChatModelHelper : LlmModelHelper {
     // Model Shelf: the engine is read once (a close on another thread between two reads made the
     // cast throw), and a model with no engine (a refused load, an engine another chat's load
     // closed) is done at once: onDone was not called then, and the callers that go on in it (the
-    // chat's error path that loads the model again) stopped there (D-614 round 10d).
+    // chat's error path that loads the model again) stopped there.
     val instance = model.instance as? LlmModelInstance
     if (instance == null) {
       onDone()
@@ -774,7 +774,7 @@ object LlmChatModelHelper : LlmModelHelper {
     // Model Shelf: an answer of the main conversation counts from the send to the engine's last
     // callback (or a failure before the send), so the chat-engine slot does not close the engine
     // under it.
-    // Its start and end are logged for the device checks (D-614 round 10c).
+    // Its start and end are logged for the device checks.
     val turnCounted = AtomicBoolean(false)
     fun endCountedTurn(how: String) {
       if (turnCounted.compareAndSet(true, false)) {
@@ -818,8 +818,8 @@ object LlmChatModelHelper : LlmModelHelper {
     // Model Shelf: an answer of the main conversation counts as answering from here, before its
     // input is encoded, and the mark goes up under the chat-engine slot's lock: the link gate and
     // the slot see it before anything is sent, and an engine the slot closed, or the slot while a
-    // link holds it, gets no turn (D-614 round 10d, review finding 7: the mark went up right before
-    // the send, outside the lock).
+    // link holds it, gets no turn. Previously the mark went up right before
+    // the send, outside the lock.
     if (!isEphemeral) {
       val started =
         chatEngines.startTurn(instance) {

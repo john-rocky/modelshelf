@@ -30,8 +30,7 @@ import com.google.ai.edge.gallery.data.DEEP_LINK_SCHEME
 import dagger.hilt.android.EntryPointAccessors
 
 /**
- * Model Shelf: the link a reminder's tap opens: a link of Model Shelf's scheme, else none (D-614
- * round 10d).
+ * Tapping a reminder opens its link only if it uses Model Shelf's scheme.
  */
 internal fun reminderLink(deeplink: String): String? =
   deeplink.takeIf { it.startsWith("$DEEP_LINK_SCHEME://") }
@@ -60,7 +59,7 @@ class NotificationReceiver : BroadcastReceiver() {
       // Model Shelf: a reminder opens Model Shelf only: with its link when the link is of Model
       // Shelf's scheme, else the app as it is. A link of another kind that the model put into the
       // reminder's call (any web page) does not open: web pages open only in a Custom Tab from the
-      // app's activity (D-614 round 10d).
+      // app's activity.
       val ownLink = reminderLink(deeplink)
       val contentIntent =
         Intent(Intent.ACTION_VIEW).apply {

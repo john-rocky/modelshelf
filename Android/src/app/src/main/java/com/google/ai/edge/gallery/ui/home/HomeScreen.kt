@@ -574,7 +574,7 @@ private fun AppTitle(enableAnimation: Boolean) {
 private fun IntroText(enableAnimation: Boolean) {
   // Model Shelf: plain text. Its two links (the LiteRT community page and the Gemma 4 page) moved to
   // Settings > Learn more: on the home screen a touch meant for the menu or the tiles could open the
-  // browser (D-614 round 10d).
+  // browser.
 
   // Intro text animation:
   //

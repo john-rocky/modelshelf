@@ -291,7 +291,7 @@ open class LlmChatViewModelBase(
 
       // Run inference.
       // Model Shelf: a stream that fails goes to the chat's error path (it shows the error and loads
-      // the model again) instead of ending the process with every app's local API (D-614 round 10d).
+      // the model again) instead of ending the process with every app's local API.
       runtimeExecutor
         .executeStream(context = executionContext, request = request)
         .catch { e ->

@@ -69,11 +69,10 @@ internal class ModelLoads(
     onError: (String) -> Unit = {},
   ) {
     scope.launch {
-      // Model Shelf: a load waits until the screens being left have cleaned up their models (D-614
-      // round 10d). A load that came while the engine of the screen left last still closed saw its
-      // model "loaded" and skipped, and the close then left it with no engine and no session (review
-      // finding 2); a load that started while the clean-up loop ran was marked to be cleaned up
-      // after it (finding 4).
+      // Model Shelf: a load waits until the screens being left have cleaned up their models.
+      // A load that came while the engine of the screen left last still closed saw its
+      // model "loaded" and skipped, and the close then left it with no engine and no session.
+      // A load that started while the clean-up loop ran could itself be marked for clean-up.
       awaitLeaves()
 
       // Skip if initialized already.

@@ -38,7 +38,7 @@ misc.xml
 deploymentTargetDropDown.xml
 render.experimental.xml
 
-# Keystore files (Model Shelf, round 10d: the PKCS12 names too, review finding 16)
+# Keystore files, including PKCS12 files
 *.jks
 *.keystore
 *.p12

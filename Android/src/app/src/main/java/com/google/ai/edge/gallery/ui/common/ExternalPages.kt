@@ -41,7 +41,7 @@ private const val PLAY_STORE_PACKAGE = "com.android.vending"
 /** Model Shelf: shown when no app on the phone opens web pages. */
 internal const val NO_APP_OPENS_PAGES = "No app on this phone opens web pages."
 
-/** Model Shelf: how [openExternalPage] opens a link (D-614 round 10d). */
+/** Model Shelf: how [openExternalPage] opens a link. */
 internal enum class PageRoute {
   /** Not an http(s) page with a host: nothing opens. */
   NOT_A_PAGE,
@@ -70,7 +70,7 @@ internal fun pageRoute(url: String): PageRoute {
 }
 
 /**
- * Model Shelf: the one way the app opens a web page (D-614 round 10d).
+ * Model Shelf: the one way the app opens a web page.
  *
  * Only http(s) pages open, and only from an activity: the page opens in a Custom Tab started from
  * that activity, with no new task asked for; without an activity nothing opens. Whether the page
@@ -128,8 +128,8 @@ interface OpensExternalPages : UriHandler
  * Model Shelf: the app's [UriHandler], provided at the root of the composition. A Dialog or a sheet
  * is a window of its own, where Compose provides a plain handler again, so a composable that opens
  * a link does not read [LocalUriHandler] by itself: it reads [rememberExternalPageUriHandler] or
- * [rememberExternalPageLinkListener], or sits under [ProvideExternalPageUriHandler] (D-614 round
- * 10e). Every link of the app goes through [openExternalPage] that way, in any window.
+ * [rememberExternalPageLinkListener], or sits under [ProvideExternalPageUriHandler].
+ * Every link of the app goes through [openExternalPage] that way, in any window.
  */
 class ExternalPageUriHandler(private val context: Context) : OpensExternalPages {
   override fun openUri(uri: String) {

@@ -411,8 +411,8 @@ fun SettingsDialog(
             }
           }
 
-          // Model Shelf: the two pages the home screen's intro linked to; each opens in a Custom Tab
-          // (D-614 round 10d). Not merged: each link stays its own node.
+          // Model Shelf: the two pages the home screen's intro linked to; each opens in a Custom Tab.
+          // Each link has its own semantics node.
           Column(modifier = Modifier.fillMaxWidth()) {
             Text(
               stringResource(R.string.settings_dialog_learn_more_title),

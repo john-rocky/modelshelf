@@ -94,7 +94,7 @@ open class DefaultAgentRuntimeExecutor(
         enableConversationConstrainedDecoding = config.enableConversationConstrainedDecoding,
       )
 
-    // Model Shelf: the session is stored only when the model loaded (D-614 round 10d). A refused or
+    // Model Shelf: the session is stored only when the model loaded. A refused or
     // failed load (another chat answers, the local API holds the file) leaves the session of the
     // chat that has a model; before, it replaced it, and that chat's clean-up then took the
     // refused model's session.
@@ -162,8 +162,7 @@ open class DefaultAgentRuntimeExecutor(
 
     // Model Shelf: with no session (its load was refused, or another screen's clean-up took it) the
     // question ends in an error, which the chat shows and answers by loading its model again; it
-    // threw before, and nothing caught it, so the process ended with every app's local API (D-614
-    // round 10d).
+    // threw before, and nothing caught it, so the process ended with every app's local API.
     val session = activeSession.get()
     if (session == null) {
       Log.w(TAG, "A question with no session: $NO_SESSION")
@@ -314,7 +313,7 @@ open class DefaultAgentRuntimeExecutor(
 
   override fun cleanUp(onDone: () -> Unit) = cleanUp(model = null, onDone = onDone)
 
-  // Model Shelf: the session is dropped only when it is [model]'s (D-614 round 10d). The clean-up of
+  // Model Shelf: the session is dropped only when it is [model]'s. The clean-up of
   // one screen's model (late, after the chat below loaded another model) took the executor's one
   // session before, whatever model it was asked about, and that chat's next question crashed.
   override fun cleanUp(model: Model?, onDone: () -> Unit) {

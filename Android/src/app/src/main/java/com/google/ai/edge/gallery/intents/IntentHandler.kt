@@ -104,7 +104,7 @@ object IntentHandler {
   /**
    * Model Shelf: one log line of a failed action: its name, the argument's length and the
    * exception's class. The argument can be the user's own words, and an exception's message can
-   * quote it, so neither is written (D-614 round 10e).
+   * quote it, so neither is written.
    */
   private fun logFailure(action: String, argument: String, e: Exception? = null) {
     val cause = if (e == null) "" else ": ${e.javaClass.simpleName}"
@@ -328,7 +328,7 @@ object IntentHandler {
               .appendQueryParameter("query", params.message)
               .build()
               .toString()
-          // Model Shelf: the link is not logged: its question is the reminder's text (D-614 round 10d).
+          // Model Shelf: the link is not logged: its question is the reminder's text.
           Log.d(TAG, "Setting the constructed link of the reminder")
           notificationProtoBuilder.setDeeplink(uri)
         } else if (params.task_id != null) {
@@ -339,7 +339,7 @@ object IntentHandler {
               .appendQueryParameter("query", params.message)
               .build()
               .toString()
-          // Model Shelf: the link is not logged: its question is the reminder's text (D-614 round 10d).
+          // Model Shelf: the link is not logged: its question is the reminder's text.
           Log.d(TAG, "Setting the constructed link of the reminder")
           notificationProtoBuilder.setDeeplink(uri)
         } else {

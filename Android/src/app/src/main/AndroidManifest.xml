@@ -23,7 +23,7 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
-    <!-- Model Shelf: the local API's foreground service (DESIGN.md §g-2). -->
+    <!-- Model Shelf: the local API's foreground service. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -63,8 +63,8 @@
           Instead, just recompose the view.
          -->
         <!-- Model Shelf: singleTask = one Model Shelf screen, whichever way it is opened (launcher,
-             notification, link, another app), so one screen holds the chat engine (D-614 round
-             10c). A new intent comes to the running screen through onNewIntent. -->
+             notification, link, another app), so one screen holds the chat engine.
+             A new intent comes to the running screen through onNewIntent. -->
         <activity
             android:name="com.google.ai.edge.gallery.MainActivity"
             android:launchMode="singleTask"
@@ -118,7 +118,7 @@
             tools:node="merge">
         </service>
 
-        <!-- Model Shelf: the local API (DESIGN.md §g-2). HTTP on 127.0.0.1:11434 while this
+        <!-- Model Shelf: the local API. HTTP on 127.0.0.1:11434 while this
              service runs; other apps get a token through ConnectActivity. -->
         <service
             android:name="com.google.ai.edge.gallery.server.ApiServerService"

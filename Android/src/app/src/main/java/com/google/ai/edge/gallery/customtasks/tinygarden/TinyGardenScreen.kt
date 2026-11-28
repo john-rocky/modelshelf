@@ -565,7 +565,7 @@ fun MainUi(
                       }
 
                       // Model Shelf: an external page opens in a Custom Tab from the activity
-                      // (openExternalPage, D-614 round 10d).
+                      // (openExternalPage).
                       view?.context?.let { openExternalPage(it, url) }
 
                       // Return true to signal that we have handled the URL loading and
