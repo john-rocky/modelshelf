@@ -141,8 +141,8 @@ android {
     ndk { abiFilters += setOf("arm64-v8a", "x86_64") }
     minSdk = 31
     targetSdk = 37
-    versionCode = 52
-    versionName = "1.0.23"
+    versionCode = 53
+    versionName = "1.0.23.1"
 
     // Needed for HuggingFace auth workflows.
     // Use the scheme of the "Redirect URLs" in HuggingFace app.
