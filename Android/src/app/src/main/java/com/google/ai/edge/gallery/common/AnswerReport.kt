@@ -33,7 +33,7 @@ internal fun ReportAnswer.fields(
   put(ReportField.MODEL, model)
   put(ReportField.FILE, file.substringAfterLast('/').substringAfterLast('\\'))
   put(ReportField.VERSION, version)
-  if (includePrompt) put(ReportField.PROMPT, prompt)
+  if (includePrompt) put(ReportField.PROMPT, prompt.limitCodePoints(4000))
 }
 
 internal enum class ReportResult { SENT, FAILED, UNCONFIGURED }
