@@ -18,6 +18,8 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views
 
+import com.google.ai.edge.gallery.common.withAnswer
+import com.google.ai.edge.gallery.ui.common.reportAction
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -477,6 +479,9 @@ fun XrLanguageTeacherScreen(
     if (uiState.isXrMode) {
       XrGlassesModeScreen(
         onSwitchToPhone = { viewModel.switchToPhone() },
+        onReport = if (uiState.isSessionActive && uiState.teacherDialogue.isNotBlank()) {
+          reportAction { uiState.teacherAnswerSource.withAnswer(uiState.teacherDialogue) }
+        } else null,
         onTapScreen = { viewModel.handleGlassesTap(model, onRunningStateChanged) },
         glassesCameraBitmap = glassesCameraBitmap,
         isRecording = uiState.isRecordingAsr,

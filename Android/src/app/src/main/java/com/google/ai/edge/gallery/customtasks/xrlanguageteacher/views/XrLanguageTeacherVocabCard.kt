@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views
 
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.ui.common.reportAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -202,6 +204,7 @@ internal fun VocabCard(
         )
       }
 
+      ReportButton(reportAction { vocabCardData.forReport() })
       footer?.invoke()
     }
   }

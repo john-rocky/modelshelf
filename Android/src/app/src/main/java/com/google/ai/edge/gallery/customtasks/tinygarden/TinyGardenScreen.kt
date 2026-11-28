@@ -297,6 +297,7 @@ fun MainUi(
       viewModel.addMessage(
         message =
           ChatMessageText(
+            answerSource = viewModel.commandSource,
             content =
               "**$functionNameLabel**:\n- $functionName\n\n**$parametersLabel**:\n$functionParameter",
             side = ChatSide.AGENT,
@@ -665,6 +666,7 @@ fun MainUi(
         exit = slideOutVertically { fullHeight -> fullHeight },
       ) {
         ConversationHistoryPanel(
+          model = model,
           task = task,
           bottomPadding = bottomPadding,
           viewModel = viewModel,

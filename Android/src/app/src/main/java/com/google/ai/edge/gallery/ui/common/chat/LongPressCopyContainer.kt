@@ -57,6 +57,7 @@ fun LongPressCopyContainer(
   modifier: Modifier = Modifier,
   onCopyClicked: (String) -> Unit = {},
   onTap: (() -> Unit)? = null,
+  onReport: (() -> Unit)? = null,
   content: @Composable () -> Unit,
 ) {
   var showMenu by remember { mutableStateOf(false) }
@@ -97,6 +98,12 @@ fun LongPressCopyContainer(
       tonalElevation = 8.dp,
       shadowElevation = 8.dp,
     ) {
+      if (onReport != null) {
+        DropdownMenuItem(
+          text = { Text(stringResource(R.string.report_action)) },
+          onClick = { showMenu = false; onReport() },
+        )
+      }
       DropdownMenuItem(
         text = {
           Text(

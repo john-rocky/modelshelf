@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.customtasks.tinygarden
 
+import com.google.ai.edge.gallery.common.reportSource
+import com.google.ai.edge.gallery.proto.AnswerSource
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -70,6 +72,8 @@ constructor(
 ) : ViewModel() {
   protected val _uiState = MutableStateFlow(TinyGardenUiState())
   val uiState = _uiState.asStateFlow()
+  internal var commandSource: AnswerSource = AnswerSource.getDefaultInstance()
+    private set
 
   private val _isResettingConversation = MutableStateFlow(false)
   private val isResettingConversation = _isResettingConversation.asStateFlow()
@@ -89,6 +93,8 @@ constructor(
       setProcessing(processing = false)
       return
     }
+
+    commandSource = model.reportSource(instructionText)
 
     // Count turn.
     incrementNumTurns()

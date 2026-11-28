@@ -315,7 +315,7 @@ internal fun XrLanguageTeacherViewModel.launchPass2CardExtraction(
           }
           isPass2InFlight = false
           applyExtractedPass2Card(
-            extractedCard = extractedCard,
+            extractedCard = extractedCard?.copy(source = uiState.value.teacherAnswerSource),
             replyWithTargetTags = replyWithTargetTags,
           )
         }

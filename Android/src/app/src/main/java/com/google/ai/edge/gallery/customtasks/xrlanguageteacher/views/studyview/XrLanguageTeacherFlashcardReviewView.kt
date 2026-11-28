@@ -16,6 +16,9 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views.studyview
 
+import com.google.ai.edge.gallery.common.withAnswer
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.ui.common.reportAction
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -338,6 +341,13 @@ fun FlashcardReviewScreen(
           }
         }
       }
+
+      ReportButton(reportAction {
+        currentEntry.answerSource.withAnswer(
+          listOf(currentEntry.word, currentEntry.translation, currentEntry.targetSentence, currentEntry.nativeSentence)
+            .filter { it.isNotBlank() }.joinToString("\n")
+        )
+      })
 
       // Navigation Controls
       fun navigateToCard(targetIndex: Int) {

@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.common.chat
 
+import com.google.ai.edge.gallery.proto.answerSource
 import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.ui.graphics.asImageBitmap
@@ -67,13 +68,22 @@ object ChatMessageMapper {
   suspend fun deserializeProtoMessage(
     protoMsg: ChatMessageProto,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    legacyModel: String = "",
+    legacyPrompt: String = "",
   ): ChatMessage? =
     withContext(dispatcher) {
       val side = mapChatSideProto(protoMsg.side)
 
+      val source = when {
+        protoMsg.hasAnswerSource() -> protoMsg.answerSource
+        side == ChatSide.AGENT && legacyModel.isNotEmpty() ->
+          answerSource { model = legacyModel; prompt = legacyPrompt }
+        else -> null
+      }
       when (protoMsg.messageType) {
         "TEXT" ->
           ChatMessageText(
+            answerSource = source,
             content = protoMsg.content,
             side = side,
             latencyMs = protoMsg.latencyMs,
@@ -94,6 +104,7 @@ object ChatMessageMapper {
           )
         "THINKING" ->
           ChatMessageThinking(
+            answerSource = source,
             content = protoMsg.content,
             side = side,
             inProgress = protoMsg.inProgress,
@@ -178,8 +189,17 @@ object ChatMessageMapper {
   suspend fun deserializeProtoMessages(
     protoMessages: List<ChatMessageProto>,
     dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    legacyModel: String = "",
   ): List<ChatMessage> =
-    withContext(dispatcher) { protoMessages.mapNotNull { deserializeProtoMessage(it, dispatcher) } }
+    withContext(dispatcher) {
+      var prompt = ""
+      protoMessages.mapNotNull { message ->
+        if (message.side == ChatSideProto.CHAT_SIDE_USER) {
+          prompt = if (message.messageType == "TEXT") message.content else ""
+        }
+        deserializeProtoMessage(message, dispatcher, legacyModel, prompt)
+      }
+    }
 
   /**
    * Serializes a single [ChatMessage] into a [ChatMessageProto] protobuf representation.
@@ -201,6 +221,7 @@ object ChatMessageMapper {
       val builder = ChatMessageProto.newBuilder()
       when (msg) {
         is ChatMessageText -> {
+          msg.answerSource?.let { builder.setAnswerSource(it) }
           builder
             .setMessageType("TEXT")
             .setContent(msg.content)
@@ -211,6 +232,7 @@ object ChatMessageMapper {
             .setIsMarkdown(msg.isMarkdown)
         }
         is ChatMessageThinking -> {
+          msg.answerSource?.let { builder.setAnswerSource(it) }
           builder
             .setMessageType("THINKING")
             .setContent(msg.content)

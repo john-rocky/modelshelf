@@ -16,6 +16,9 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views
 
+import com.google.ai.edge.gallery.common.withAnswer
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.ui.common.reportAction
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -433,7 +436,7 @@ private fun LessonHistorySessionCard(
           val sessionLearnLanguage = session.learnLanguage
           for (item in session.transcriptItems()) {
             when (item) {
-              is SessionTranscriptItem.Turn ->
+              is SessionTranscriptItem.Turn -> {
                 SessionTurnBubble(
                   senderLabel =
                     if (item.turn.isUser) {
@@ -444,7 +447,9 @@ private fun LessonHistorySessionCard(
                   text = item.turn.text,
                   isUser = item.turn.isUser,
                 )
-              is SessionTranscriptItem.Card ->
+                if (!item.turn.isUser) ReportButton(reportAction { item.turn.source.withAnswer(item.turn.text) })
+              }
+              is SessionTranscriptItem.Card -> {
                 SessionVocabCardRow(
                   card = item.card,
                   // Cards of sessions saved before languages were stored can't be bookmarked.
@@ -459,6 +464,8 @@ private fun LessonHistorySessionCard(
                     }
                   },
                 )
+                ReportButton(reportAction { item.card.forReport() })
+              }
             }
           }
         }

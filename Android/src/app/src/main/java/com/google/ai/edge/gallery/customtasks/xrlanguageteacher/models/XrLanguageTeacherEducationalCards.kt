@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.models
 
+import com.google.ai.edge.gallery.proto.AnswerSource
+import com.google.ai.edge.gallery.proto.answerSource
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
@@ -230,6 +232,7 @@ data class TeacherChatTurn(
   val text: String,
   val timestamp: Long = System.currentTimeMillis(),
   val vocabCard: VocabCardData? = null,
+  val source: AnswerSource = AnswerSource.getDefaultInstance(),
 )
 
 /**
@@ -329,7 +332,7 @@ internal fun ChatSessionProto.toLessonHistorySession(
 
   var primaryVocabCard: VocabCardData? = null
   if (cursor < messagesList.size && messagesList[cursor].messageType == MESSAGE_TYPE_AR_VOCAB) {
-    primaryVocabCard = messagesList[cursor].toHistoryVocabCard()
+    primaryVocabCard = messagesList[cursor].toHistoryVocabCard(originalModel)
     cursor++
   }
   val parsedWord = primaryVocabCard?.word
@@ -344,7 +347,7 @@ internal fun ChatSessionProto.toLessonHistorySession(
       var turnVocabCard: VocabCardData? = null
       val nextMsg = messagesList.getOrNull(cursor + 1)
       if (!isUser && nextMsg != null && nextMsg.messageType == MESSAGE_TYPE_AR_VOCAB) {
-        turnVocabCard = nextMsg.toHistoryVocabCard()
+        turnVocabCard = nextMsg.toHistoryVocabCard(originalModel)
         cursor += 2
       } else {
         cursor++
@@ -354,6 +357,10 @@ internal fun ChatSessionProto.toLessonHistorySession(
           id = "${sessionId}_turn_$turnIndex",
           isUser = isUser,
           text = msg.content,
+          source = if (msg.hasAnswerSource()) msg.answerSource else answerSource {
+            model = originalModel
+            prompt = turns.lastOrNull()?.takeIf { it.isUser }?.text.orEmpty()
+          },
           timestamp = timestampMs,
           vocabCard = turnVocabCard,
         )
@@ -404,14 +411,15 @@ private fun Language.isKnownLanguage(): Boolean =
  * has a word, otherwise the legacy `"word\nmeaning"` content. Text fields are trimmed. Returns null
  * when no word is found.
  */
-private fun ChatMessageProto.toHistoryVocabCard(): VocabCardData? {
+private fun ChatMessageProto.toHistoryVocabCard(originalModel: String): VocabCardData? {
   if (hasVocabCard() && vocabCard.word.isNotBlank()) {
-    return vocabCard.toVocabCardData()
+    val card = vocabCard.toVocabCardData()
+    return if (vocabCard.hasAnswerSource()) card else card.copy(source = answerSource { model = originalModel })
   }
   val parts = content.split('\n', limit = 2)
   val word = parts.getOrNull(0)?.trim().orEmpty()
   val meaning = parts.getOrNull(1)?.trim().orEmpty()
-  return if (word.isNotEmpty()) VocabCardData(word = word, meaning = meaning) else null
+  return if (word.isNotEmpty()) VocabCardData(word, meaning, source = answerSource { model = originalModel }) else null
 }
 
 enum class XrLanguageTeacherScreenName(val value: String) {

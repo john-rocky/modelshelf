@@ -16,6 +16,9 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views.studyview
 
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.ui.common.chooseReportAction
+import com.google.ai.edge.gallery.common.ReportAnswer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -141,6 +144,7 @@ fun VocabRunnerScreen(
 
   VocabRunnerContent(
     uiState = uiState,
+    reportCards = viewModel.reportCards,
     arenaState = { arenaState.value },
     heardWords = heardWords,
     onSelectChoice = viewModel::selectChoice,
@@ -164,8 +168,10 @@ fun VocabRunnerContent(
   onPlayAgain: () -> Unit,
   onExit: () -> Unit,
   modifier: Modifier = Modifier,
+  reportCards: List<ReportAnswer> = emptyList(),
   onSelectChoice: (String) -> Unit = {},
 ) {
+  val onReport = chooseReportAction(reportCards)
   if (uiState.phase == XrLanguageTeacherVocabRunnerPhase.FINISHED) {
     val headlineRes =
       if (uiState.endReason == XrLanguageTeacherVocabGameEndReason.OUT_OF_LIVES) {
@@ -263,6 +269,7 @@ fun VocabRunnerContent(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
+        if (reportCards.isNotEmpty()) ReportButton(onReport)
         VocabGameScoreboard(
           score = uiState.score,
           bestScore = uiState.highScore,

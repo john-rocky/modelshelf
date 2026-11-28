@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.models
 
+import com.google.ai.edge.gallery.common.withAnswer
+import com.google.ai.edge.gallery.proto.AnswerSource
 import com.google.ai.edge.gallery.proto.DictionaryEntry
 import com.google.ai.edge.gallery.proto.Language
 import com.google.ai.edge.gallery.proto.VocabCardProto
@@ -28,7 +30,12 @@ data class VocabCardData(
   val meaning: String,
   val example: String = "",
   val exampleTranslation: String = "",
+  val source: AnswerSource = AnswerSource.getDefaultInstance(),
 ) {
+  fun forReport() = source.withAnswer(
+    listOf(word, meaning, example, exampleTranslation).filter { it.isNotBlank() }.joinToString("\n")
+  )
+
   /** Converts this [VocabCardData] into a [DictionaryEntry] for persistence and UI display. */
   fun toDictionaryEntry(
     mainLanguage: Language,
@@ -40,6 +47,7 @@ data class VocabCardData(
     val cardExample = example
     val cardExampleTranslation = exampleTranslation
     return dictionaryEntry {
+      answerSource = source
       word = cardWord
       translation = cardMeaning
       targetSentence = cardExample
@@ -56,6 +64,7 @@ data class VocabCardData(
    */
   fun toVocabCardProto(mainLanguage: Language, learnLanguage: Language): VocabCardProto =
     vocabCardProto {
+      answerSource = source
       word = this@VocabCardData.word
       meaning = this@VocabCardData.meaning
       example = this@VocabCardData.example
@@ -68,6 +77,7 @@ data class VocabCardData(
 /** Converts a persisted [VocabCardProto] back into [VocabCardData], trimming its text fields. */
 fun VocabCardProto.toVocabCardData(): VocabCardData =
   VocabCardData(
+    source = answerSource,
     word = word.trim(),
     meaning = meaning.trim(),
     example = example.trim(),

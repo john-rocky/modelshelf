@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.llmchat
 
+import com.google.ai.edge.gallery.common.reportSource
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
@@ -86,7 +87,6 @@ private const val TAG = "AGLlmChatViewModel"
 @OptIn(ExperimentalApi::class)
 open class LlmChatViewModelBase(
   private val systemPromptRepository: SystemPromptRepository? = null,
-  private val modelFeedbackRepository: Any? = null,
   override val runtimeExecutor: AgentRuntimeExecutor,
   llmSessionManager: LlmSessionManager,
   dataStoreRepository: DataStoreRepository? = null,
@@ -214,6 +214,7 @@ open class LlmChatViewModelBase(
     onError: (String) -> Unit,
     allowThinking: Boolean = false,
   ) {
+    val source = model.reportSource(input)
     observeLiveMetrics(model)
     val accelerator = model.currentAccelerator?.name ?: ""
     viewModelScope.launch(Dispatchers.Default) {
@@ -320,6 +321,7 @@ open class LlmChatViewModelBase(
                   model = model,
                   message =
                     ChatMessageThinking(
+                      answerSource = source,
                       content = "",
                       inProgress = true,
                       side = ChatSide.AGENT,
@@ -341,7 +343,8 @@ open class LlmChatViewModelBase(
                     model = model,
                     message =
                       ChatMessageThinking(
-                        content = thinkingMsg.content,
+                        answerSource = thinkingMsg.answerSource,
+                      content = thinkingMsg.content,
                         inProgress = false,
                         side = thinkingMsg.side,
                         accelerator = thinkingMsg.accelerator,
@@ -361,6 +364,7 @@ open class LlmChatViewModelBase(
                   model = model,
                   message =
                     ChatMessageText(
+                      answerSource = source,
                       content = "",
                       side = ChatSide.AGENT,
                       accelerator = accelerator,
@@ -397,6 +401,7 @@ open class LlmChatViewModelBase(
                   model = model,
                   message =
                     ChatMessageThinking(
+                      answerSource = thinkingMsg.answerSource,
                       content = thinkingMsg.content,
                       inProgress = false,
                       side = thinkingMsg.side,
@@ -593,7 +598,7 @@ open class LlmChatViewModelBase(
         stopResponse(model = model)
 
         try {
-          val messages = ChatMessageMapper.deserializeProtoMessages(session.messagesList)
+          val messages = ChatMessageMapper.deserializeProtoMessages(session.messagesList, legacyModel = session.originalModel)
           ensureActive()
 
           currentSessionId = session.sessionId
@@ -743,7 +748,7 @@ constructor(
   dataStoreRepository: DataStoreRepository? = null,
   @IoDispatcher ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) :
-LlmChatViewModelBase(systemPromptRepository, null, runtimeExecutor,
+LlmChatViewModelBase(systemPromptRepository, runtimeExecutor,
 llmSessionManager, dataStoreRepository, ioDispatcher)
 
 @HiltViewModel
@@ -756,7 +761,7 @@ constructor(
   dataStoreRepository: DataStoreRepository? = null,
   @IoDispatcher ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) :
-LlmChatViewModelBase(systemPromptRepository, null, runtimeExecutor,
+LlmChatViewModelBase(systemPromptRepository, runtimeExecutor,
 llmSessionManager, dataStoreRepository, ioDispatcher)
 
 @HiltViewModel
@@ -769,5 +774,5 @@ constructor(
   dataStoreRepository: DataStoreRepository? = null,
   @IoDispatcher ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) :
-LlmChatViewModelBase(systemPromptRepository, null, runtimeExecutor,
+LlmChatViewModelBase(systemPromptRepository, runtimeExecutor,
 llmSessionManager, dataStoreRepository, ioDispatcher)

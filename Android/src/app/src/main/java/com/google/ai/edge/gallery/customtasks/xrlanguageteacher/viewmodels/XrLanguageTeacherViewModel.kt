@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.viewmodels
 
+import com.google.ai.edge.gallery.proto.AnswerSource
 import android.graphics.Bitmap
 import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
@@ -180,6 +181,7 @@ data class XrLanguageTeacherUiState(
   val phrasePlaybackState: PhrasePlaybackState = PhrasePlaybackState.Idle,
   val isSpeakingTts: Boolean = false,
   val teacherDialogue: String = "",
+  val teacherAnswerSource: AnswerSource = AnswerSource.getDefaultInstance(),
   val asrEngine: SpeechEngine = SpeechEngine.SYSTEM_ASR,
   val asrReadiness: SpeechEngineReadiness = SpeechEngineReadiness.WARMING,
   /** Why the speech recognition engine couldn't start, while [asrReadiness] is `ERROR`. */
@@ -932,7 +934,8 @@ constructor(
   fun appendChatTurn(isUser: Boolean, text: String) {
     if (text.isBlank()) return
     _uiState.update {
-      it.copy(chatTurns = it.chatTurns + TeacherChatTurn(isUser = isUser, text = text))
+      val source = if (isUser) AnswerSource.getDefaultInstance() else it.teacherAnswerSource
+      it.copy(chatTurns = it.chatTurns + TeacherChatTurn(isUser = isUser, text = text, source = source))
     }
   }
 

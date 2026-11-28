@@ -15,6 +15,10 @@
  */
 package com.google.ai.edge.gallery.customtasks.mobileactions
 
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.common.withAnswer
+import com.google.ai.edge.gallery.ui.common.reportAction
+import com.google.ai.edge.gallery.ui.common.reportSelectionAction
 import android.Manifest
 import android.content.pm.PackageManager
 import android.content.res.Resources
@@ -579,10 +583,13 @@ fun MainUi(
                 // Model response.
                 if (selectedTabIndex == 0) {
                   Column(modifier = Modifier.fillMaxWidth()) {
+                    val onReport = reportAction {
+                      uiState.answerSource.withAnswer(uiState.modelResponse)
+                    }
                     MarkdownText(
                       text = uiState.modelResponse,
                       modifier =
-                        Modifier.testTag("model_response_text")
+                        Modifier.reportSelectionAction(onReport).testTag("model_response_text")
                           .semantics(mergeDescendants = true) {
                             // Only announce when message is complete.
                             if (doneGeneratingResponse) {
@@ -591,6 +598,8 @@ fun MainUi(
                           }
                           .padding(16.dp),
                     )
+
+                    if (uiState.modelResponse.isNotBlank()) ReportButton(onReport)
 
                     if (uiState.noFunctionRecognized) {
                       MessageBodyWarning(
@@ -622,7 +631,9 @@ fun MainUi(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                   ) {
                     for ((index, details) in uiState.functionCallDetails.withIndex()) {
-                      MarkdownText(text = details, modifier = Modifier.padding(16.dp))
+                      val onReport = reportAction { uiState.answerSource.withAnswer(details) }
+                      MarkdownText(text = details, modifier = Modifier.padding(16.dp).reportSelectionAction(onReport))
+                      ReportButton(onReport)
 
                       if (index != uiState.functionCallDetails.size - 1) {
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))

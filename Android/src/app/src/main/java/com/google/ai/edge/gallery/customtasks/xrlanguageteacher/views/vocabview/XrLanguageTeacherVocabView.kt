@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views.vocabview
 
+import com.google.ai.edge.gallery.ui.common.reportAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -392,14 +393,13 @@ fun DictionaryEntryItem(
   var showDeleteConfirmation by
     rememberSaveable(entry.learnLanguage, entry.word) { mutableStateOf(false) }
 
+  val card = VocabCardData(
+    word = entry.word, meaning = entry.translation, example = entry.targetSentence,
+    exampleTranslation = entry.nativeSentence, source = entry.answerSource,
+  )
+  val onReport = reportAction { card.forReport() }
   VocabCard(
-    vocabCardData =
-      VocabCardData(
-        word = entry.word,
-        meaning = entry.translation,
-        example = entry.targetSentence,
-        exampleTranslation = entry.nativeSentence,
-      ),
+    vocabCardData = card,
     thumbnail = savedImageBitmap,
     onPlayTargetPhrase = { phrase -> onPlayPhrase(phrase, language) },
     modifier = modifier,
@@ -414,7 +414,7 @@ fun DictionaryEntryItem(
       ) {
         LanguagePill(language = language)
         Spacer(modifier = Modifier.weight(1f))
-        SavedCardMenuButton(word = entry.word, onDelete = { showDeleteConfirmation = true })
+        SavedCardMenuButton(word = entry.word, onReport = onReport, onDelete = { showDeleteConfirmation = true })
       }
     },
   )
@@ -439,7 +439,7 @@ fun DictionaryEntryItem(
  * card header row height.
  */
 @Composable
-private fun SavedCardMenuButton(word: String, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+private fun SavedCardMenuButton(word: String, onReport: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
   var expanded by remember { mutableStateOf(false) }
   Box(modifier = modifier) {
     Box(
@@ -457,6 +457,10 @@ private fun SavedCardMenuButton(word: String, onDelete: () -> Unit, modifier: Mo
       )
     }
     SavedMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+      DropdownMenuItem(text = { Text(stringResource(R.string.report_action)) }, onClick = {
+        expanded = false
+        onReport()
+      })
       DropdownMenuItem(
         text = {
           Text(

@@ -16,6 +16,11 @@
 
 package com.google.ai.edge.gallery.ui.common.chat
 
+import com.google.ai.edge.gallery.common.withAnswer
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.ui.common.answerForReport
+import com.google.ai.edge.gallery.ui.common.reportAction
+import com.google.ai.edge.gallery.ui.common.reportSelectionAction
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -57,10 +62,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ThumbDown
-import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.ThumbDown
-import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -284,9 +285,6 @@ fun ChatPanel(
 
   var showErrorDialog by remember { mutableStateOf(false) }
   var customErrorMessage by remember { mutableStateOf<String?>(null) }
-  var showFeedbackDialog by remember { mutableStateOf(false) }
-  var isPositiveFeedback by remember { mutableStateOf(true) }
-  var feedbackMessageIndex by remember { mutableIntStateOf(-1) }
 
   var showAudioRecorder by remember { mutableStateOf(false) }
   var curAmplitude by remember { mutableIntStateOf(0) }
@@ -546,6 +544,7 @@ fun ChatPanel(
           verticalArrangement = Arrangement.Top,
         ) {
           ChatMessages(messages) { index, message ->
+            val onReport = answerReportAction(selectedModel, messages, index)
             val imageHistoryCurIndex = remember { mutableIntStateOf(0) }
             var hAlign: Alignment.Horizontal = Alignment.End
             var backgroundColor: Color = MaterialTheme.customColors.userBubbleBgColor
@@ -700,7 +699,7 @@ fun ChatPanel(
                     }
                     messageBubbleModifier = messageBubbleModifier.background(backgroundColor)
                   }
-                  Box(modifier = messageBubbleModifier) {
+                  Box(modifier = messageBubbleModifier.reportSelectionAction(onReport)) {
                     when (message) {
                       // Text
                       is ChatMessageText ->
@@ -754,6 +753,7 @@ fun ChatPanel(
                       is ChatMessageThinking ->
                         MessageBodyThinking(
                           thinkingText = message.content,
+                          onReport = onReport,
                           inProgress = message.inProgress,
                           onCopyClicked = copyToClipboard,
                         )
@@ -768,6 +768,7 @@ fun ChatPanel(
                       horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                       LatencyText(message = message)
+                      if (onReport != null) ReportButton(onReport)
                       if (message is ChatMessageText && !uiState.inProgress) {
                         IconButton(
                           onClick = { copyToClipboard(message.content) },
@@ -1117,6 +1118,32 @@ private fun ChatMessages(
   content: @Composable (index: Int, message: ChatMessage) -> Unit,
 ) {
   messages.forEachIndexed { index, message -> content(index, message) }
+}
+
+@Composable
+internal fun answerReportAction(model: Model, messages: List<ChatMessage>, index: Int): (() -> Unit)? {
+  val message = messages[index]
+  if (message.side != ChatSide.AGENT) return null
+  val answer = when (message) {
+    is ChatMessageText -> message.content
+    is ChatMessageThinking -> message.content
+    else -> return null
+  }
+  if (answer.isBlank()) return null
+  val source = when (message) {
+    is ChatMessageText -> message.answerSource
+    is ChatMessageThinking -> message.answerSource
+    else -> null
+  }
+  val context = LocalContext.current
+  return reportAction {
+    if (source != null) return@reportAction source.withAnswer(answer)
+    val previous = messages.subList(0, index)
+    val lastUser = previous.indexOfLast { it.side == ChatSide.USER }
+    val prompt = previous.take(lastUser + 1).asReversed().takeWhile { it.side == ChatSide.USER }
+      .filterIsInstance<ChatMessageText>().asReversed().joinToString("\n") { it.content }
+    model.answerForReport(context, answer, prompt)
+  }
 }
 
 @Composable

@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views.cameraview
 
+import com.google.ai.edge.gallery.ui.common.ReportButton
 import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
@@ -123,6 +124,7 @@ fun XrGlassesModeScreen(
   liveTranscript: String = "",
   isRunningInference: Boolean = false,
   isSpeakingTts: Boolean = false,
+  onReport: (() -> Unit)? = null,
   teacherDialogue: String = "",
   userQuestion: String = "",
   status: XrPipelineStatus = XrPipelineStatus.READY,
@@ -362,6 +364,7 @@ fun XrGlassesModeScreen(
               overflow = TextOverflow.Ellipsis,
             )
           }
+          if (onReport != null) ReportButton(onReport)
         }
         isRunningInference && userQuestion.isNotBlank() -> {
           Spacer(modifier = Modifier.height(20.dp))

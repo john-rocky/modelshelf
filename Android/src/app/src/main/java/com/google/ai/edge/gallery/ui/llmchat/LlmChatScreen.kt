@@ -359,7 +359,7 @@ fun ChatViewWrapper(
         viewModel.setIsResettingSession(true)
         sessionRestoreJob = scope.launch {
           try {
-            val messages = ChatMessageMapper.deserializeProtoMessages(session.messagesList)
+            val messages = ChatMessageMapper.deserializeProtoMessages(session.messagesList, legacyModel = session.originalModel)
             ensureActive()
             viewModel.currentSessionId = session.sessionId
             viewModel.setRestoredMessages(model = selectedModel, messages = messages)

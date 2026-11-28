@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.common.chat
 
+import com.google.ai.edge.gallery.proto.AnswerSource
 import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
@@ -139,6 +140,7 @@ open class ChatMessageText(
   override val hideSenderLabel: Boolean = false,
   var data: Any? = null,
   override val id: String = UUID.randomUUID().toString(),
+  val answerSource: AnswerSource? = null,
 ) :
   ChatMessage(
     type = ChatMessageType.TEXT,
@@ -152,6 +154,7 @@ open class ChatMessageText(
     val cloned =
       ChatMessageText(
         content = content,
+        answerSource = answerSource,
         side = side,
         latencyMs = latencyMs,
         accelerator = accelerator,
@@ -504,6 +507,7 @@ class ChatMessageThinking(
   override val side: ChatSide = ChatSide.AGENT,
   override val hideSenderLabel: Boolean = false,
   override val accelerator: String = "",
+  val answerSource: AnswerSource? = null,
 ) :
   ChatMessage(
     type = ChatMessageType.THINKING,
@@ -515,6 +519,7 @@ class ChatMessageThinking(
   override fun clone(): ChatMessageThinking {
     return ChatMessageThinking(
       content = content,
+      answerSource = answerSource,
       inProgress = inProgress,
       side = side,
       hideSenderLabel = hideSenderLabel,

@@ -50,6 +50,7 @@ import com.google.ai.edge.gallery.ui.common.MarkdownText
 fun MessageBodyThinking(
   thinkingText: String,
   inProgress: Boolean,
+  onReport: (() -> Unit)? = null,
   onCopyClicked: (String) -> Unit = {},
 ) {
   var isExpanded by remember { mutableStateOf(false) }
@@ -95,7 +96,7 @@ fun MessageBodyThinking(
             }
             .padding(start = 12.dp)
       ) {
-        LongPressCopyContainer(copyText = thinkingText, onCopyClicked = onCopyClicked) {
+        LongPressCopyContainer(copyText = thinkingText, onCopyClicked = onCopyClicked, onReport = onReport) {
           MarkdownText(
             text = thinkingText,
             smallFontSize = true,

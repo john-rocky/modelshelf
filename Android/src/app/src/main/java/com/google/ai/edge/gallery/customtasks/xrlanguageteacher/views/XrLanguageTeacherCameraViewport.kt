@@ -16,6 +16,9 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views
 
+import com.google.ai.edge.gallery.common.withAnswer
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.ui.common.reportAction
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.camera.core.CameraSelector
@@ -257,31 +260,36 @@ internal fun XrLanguageTeacherCameraViewport(
           enter = fadeIn(animationSpec = tween(220)),
           exit = fadeOut(animationSpec = tween(160)),
         ) {
-          TopTeacherHudBubble(
-            dialogueText = hudDialogue,
-            persona = selectedPersona,
-            isSpeakingTts = uiState.isSpeakingDialogue,
-            onToggleTts = {
-              when {
-                uiState.isSpeakingDialogue -> viewModel.stopTtsPlayback()
-                uiState.isSessionActive ->
-                  viewModel.playBilingualDialogue(
-                    dialogueWithTargetTags = uiState.teacherDialogue,
-                    hostLanguage = mainLanguage,
-                    targetLanguage = learnLanguage,
-                    persona = selectedPersona,
-                  )
-                else -> viewModel.playSessionGreeting()
-              }
-            },
-            onPlayTargetPhrase = { phrase -> viewModel.playTargetPhrase(phrase, learnLanguage) },
-            mainLanguage = mainLanguage,
-            learnLanguage = learnLanguage,
-            ttsEngine = uiState.ttsEngine,
-            ttsReadiness = uiState.ttsReadiness,
-            asrEngine = uiState.asrEngine,
-            asrReadiness = uiState.asrReadiness,
-          )
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            TopTeacherHudBubble(
+              dialogueText = hudDialogue,
+              persona = selectedPersona,
+              isSpeakingTts = uiState.isSpeakingDialogue,
+              onToggleTts = {
+                when {
+                  uiState.isSpeakingDialogue -> viewModel.stopTtsPlayback()
+                  uiState.isSessionActive ->
+                    viewModel.playBilingualDialogue(
+                      dialogueWithTargetTags = uiState.teacherDialogue,
+                      hostLanguage = mainLanguage,
+                      targetLanguage = learnLanguage,
+                      persona = selectedPersona,
+                    )
+                  else -> viewModel.playSessionGreeting()
+                }
+              },
+              onPlayTargetPhrase = { phrase -> viewModel.playTargetPhrase(phrase, learnLanguage) },
+              mainLanguage = mainLanguage,
+              learnLanguage = learnLanguage,
+              ttsEngine = uiState.ttsEngine,
+              ttsReadiness = uiState.ttsReadiness,
+              asrEngine = uiState.asrEngine,
+              asrReadiness = uiState.asrReadiness,
+            )
+            if (uiState.isSessionActive && uiState.teacherDialogue.isNotBlank()) {
+              ReportButton(reportAction { uiState.teacherAnswerSource.withAnswer(hudDialogue) })
+            }
+          }
         }
 
         AnimatedVisibility(

@@ -38,6 +38,13 @@ enum Language {
   LANGUAGE_RUSSIAN = 14;
 }
 
+// Generation metadata for reporting a displayed answer, including after a model switch.
+message AnswerSource {
+  string model = 1;
+  string file = 2;
+  string prompt = 3;
+}
+
 message DictionaryEntry {
   string word = 1;
   string translation = 2;
@@ -50,6 +57,7 @@ message DictionaryEntry {
   // word's photo, so that it is not segmented again when it had no foreground
   // object. The sticker cutout itself is saved as a PNG file next to the photo.
   bool sticker_segmentation_attempted = 8;
+  AnswerSource answer_source = 9;
 }
 
 message Dictionary {
@@ -75,4 +83,5 @@ message VocabCardProto {
   Language main_language = 5;
   // The language being learned when the card was generated.
   Language learn_language = 6;
+  AnswerSource answer_source = 7;
 }

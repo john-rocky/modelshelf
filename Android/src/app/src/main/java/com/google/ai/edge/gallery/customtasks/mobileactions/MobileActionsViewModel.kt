@@ -15,6 +15,8 @@
  */
 package com.google.ai.edge.gallery.customtasks.mobileactions
 
+import com.google.ai.edge.gallery.proto.AnswerSource
+import com.google.ai.edge.gallery.common.reportSource
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -63,6 +65,7 @@ data class MobileActionsUiState(
   val processing: Boolean = false,
   val userPrompt: String = "",
   val modelResponse: String = "",
+  val answerSource: AnswerSource = AnswerSource.getDefaultInstance(),
   val functionCallDetails: List<String> = listOf(),
   val noFunctionRecognized: Boolean = false,
   // Errors from actions that were recognized but failed to execute on the device.
@@ -161,7 +164,7 @@ constructor(@ApplicationContext private val appContext: Context) : ViewModel() {
       clearActionErrors()
 
       // Set user prompt.
-      setUserPrompt(prompt = userPrompt)
+      _uiState.update { it.copy(userPrompt = userPrompt, answerSource = model.reportSource(userPrompt)) }
 
       // Wait until the conversation is NOT resetting.
       Log.d(TAG, "Waiting for any ongoing conversation reset to be done...")

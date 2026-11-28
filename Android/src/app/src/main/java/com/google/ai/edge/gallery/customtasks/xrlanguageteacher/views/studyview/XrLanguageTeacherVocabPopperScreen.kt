@@ -16,6 +16,9 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.views.studyview
 
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.ui.common.chooseReportAction
+import com.google.ai.edge.gallery.common.ReportAnswer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -121,6 +124,7 @@ fun VocabPopperScreen(
 
   VocabPopperContent(
     uiState = uiState,
+    reportCards = viewModel.reportCards,
     arenaState = { arenaState.value },
     heardWords = heardWords,
     onToggleMute = viewModel::toggleMute,
@@ -145,9 +149,11 @@ fun VocabPopperContent(
   onPlayAgain: () -> Unit,
   onExit: () -> Unit,
   modifier: Modifier = Modifier,
+  reportCards: List<ReportAnswer> = emptyList(),
   onArenaTap: (Float, Float, Float) -> Unit = { _, _, _ -> },
   onReplayPromptAudio: () -> Unit = {},
 ) {
+  val onReport = chooseReportAction(reportCards)
   if (uiState.phase == XrLanguageTeacherVocabPopperPhase.FINISHED) {
     val headlineRes =
       if (uiState.endReason == XrLanguageTeacherVocabGameEndReason.OUT_OF_LIVES) {
@@ -208,6 +214,7 @@ fun VocabPopperContent(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
+        if (reportCards.isNotEmpty()) ReportButton(onReport)
         VocabGameScoreboard(
           score = uiState.score,
           bestScore = uiState.highScore,

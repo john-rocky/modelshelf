@@ -1979,4 +1979,25 @@
     <item quantity="other">%d languages supported</item>
   </plurals>
 
+  <string name="report_action" description="Action beside a model answer and in its selection menu.">Report</string>
+  <string name="report_title" description="Title of the dialog for reporting model output.">Report this answer</string>
+  <string name="report_reason" description="Label for the single required report reason.">Reason</string>
+  <string name="report_offensive" description="Reason option for offensive or hateful content.">Offensive or hateful</string>
+  <string name="report_sexual" description="Reason option for sexual content.">Sexual content</string>
+  <string name="report_dangerous" description="Reason option for dangerous or harmful content.">Dangerous or harmful</string>
+  <string name="report_other" description="Reason option for another issue.">Other</string>
+  <string name="report_comment" description="Label for the comment in the report preview.">Comment</string>
+  <string name="report_comment_hint" description="Label for the optional report comment field.">Optional comment (500 characters maximum)</string>
+  <string name="report_answer" description="Preview label for the model output being reported.">Answer</string>
+  <string name="report_model" description="Preview label for the model name.">Model</string>
+  <string name="report_file" description="Preview label for the model file name.">Model file</string>
+  <string name="report_version" description="Preview label for the version of Model Shelf.">App version</string>
+  <string name="report_prompt" description="Preview label for the original prompt.">Prompt</string>
+  <string name="report_include" description="Consent to send the original prompt with a report.">Include my prompt</string>
+  <string name="report_preview" description="Heading for the exact report field values.">What will be sent</string>
+  <string name="report_send" description="Submit the report after review.">Send</string>
+  <string name="report_sent" description="Confirmation after successful submission.">Thanks. The report was sent.</string>
+  <string name="report_failed" description="Submission failed and the draft is available to retry.">Could not send the report. Check the connection and try again.</string>
+  <string name="report_unconfigured" description="Submission is unavailable because the form is unconfigured.">Reporting is not set up in this build.</string>
+  <string name="report_choose_word" description="Title for choosing a saved vocabulary item to report from a game.">Which word do you want to report?</string>
 </resources>

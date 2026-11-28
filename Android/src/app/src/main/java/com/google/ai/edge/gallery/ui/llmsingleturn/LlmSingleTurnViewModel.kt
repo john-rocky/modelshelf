@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.ui.llmsingleturn
 
+import com.google.ai.edge.gallery.common.reportSource
+import com.google.ai.edge.gallery.proto.AnswerSource
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -35,6 +37,8 @@ import kotlinx.coroutines.launch
 
 private const val TAG = "AGLlmSingleTurnVM"
 
+data class PromptResponse(val text: String, val source: AnswerSource)
+
 data class LlmSingleTurnUiState(
   /** Indicates whether the runtime is currently processing a message. */
   val inProgress: Boolean = false,
@@ -45,7 +49,7 @@ data class LlmSingleTurnUiState(
   val preparing: Boolean = false,
 
   // model -> <template label -> response>
-  val responsesByModel: Map<String, Map<String, String>>,
+  val responsesByModel: Map<String, Map<String, PromptResponse>>,
 
   /** Selected prompt template type. */
   val selectedPromptTemplateType: PromptTemplateType = PromptTemplateType.entries[0],
@@ -57,6 +61,7 @@ class LlmSingleTurnViewModel @Inject constructor() : ViewModel() {
   val uiState = _uiState.asStateFlow()
 
   fun generateResponse(task: Task, model: Model, input: String) {
+    val template = uiState.value.selectedPromptTemplateType
     viewModelScope.launch(Dispatchers.Default) {
       setInProgress(true)
       setPreparing(true)
@@ -87,6 +92,7 @@ class LlmSingleTurnViewModel @Inject constructor() : ViewModel() {
       // Run inference.
       var firstRun = true
       var response = ""
+      val source = model.reportSource(input)
       model.runtimeHelper.runInference(
         model = model,
         input = input,
@@ -102,7 +108,8 @@ class LlmSingleTurnViewModel @Inject constructor() : ViewModel() {
           // Update response.
           updateResponse(
             model = model,
-            promptTemplateType = uiState.value.selectedPromptTemplateType,
+            promptTemplateType = template,
+            source = source,
             response = response,
           )
 
@@ -142,11 +149,11 @@ class LlmSingleTurnViewModel @Inject constructor() : ViewModel() {
     _uiState.update { _uiState.value.copy(preparing = preparing) }
   }
 
-  fun updateResponse(model: Model, promptTemplateType: PromptTemplateType, response: String) {
+  fun updateResponse(model: Model, promptTemplateType: PromptTemplateType, response: String, source: AnswerSource = AnswerSource.getDefaultInstance()) {
     _uiState.update { currentState ->
       val currentResponses = currentState.responsesByModel
       val modelResponses = currentResponses[model.name]?.toMutableMap() ?: mutableMapOf()
-      modelResponses[promptTemplateType.name] = response
+      modelResponses[promptTemplateType.name] = PromptResponse(response, source)
       val newResponses = currentResponses.toMutableMap()
       newResponses[model.name] = modelResponses
       currentState.copy(responsesByModel = newResponses)
@@ -162,7 +169,7 @@ class LlmSingleTurnViewModel @Inject constructor() : ViewModel() {
   }
 
   private fun createUiState(): LlmSingleTurnUiState {
-    val responsesByModel: MutableMap<String, Map<String, String>> = mutableMapOf()
+    val responsesByModel: MutableMap<String, Map<String, PromptResponse>> = mutableMapOf()
     return LlmSingleTurnUiState(responsesByModel = responsesByModel)
   }
 }

@@ -132,6 +132,7 @@ internal fun XrLanguageTeacherViewModel.saveCurrentLessonSession() {
                 if (turn.isUser) ChatSideProto.CHAT_SIDE_USER else ChatSideProto.CHAT_SIDE_MODEL
               content = turn.text
               if (!turn.isUser) {
+                answerSource = turn.source
                 personaId = personaSnapshot.id
               }
             }

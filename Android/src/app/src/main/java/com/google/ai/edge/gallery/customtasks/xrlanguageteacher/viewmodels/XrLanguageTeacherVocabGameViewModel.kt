@@ -16,6 +16,8 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.viewmodels
 
+import com.google.ai.edge.gallery.common.ReportAnswer
+import com.google.ai.edge.gallery.common.withAnswer
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -56,6 +58,9 @@ abstract class XrLanguageTeacherVocabGameViewModel(
   private val tapHighScoreKey: String = speakHighScoreKey,
   protected val randomSeed: () -> Long,
 ) : ViewModel(), XrLanguageTeacherGameSpeechListener {
+  internal var reportCards: List<ReportAnswer> = emptyList()
+    private set
+
   private val heardWordsTracker = XrLanguageTeacherGameHeardWords(autoExpireScope = viewModelScope)
 
   /** The words heard most recently, shown as chips above the status bar. */
@@ -134,6 +139,7 @@ abstract class XrLanguageTeacherVocabGameViewModel(
     endSession()
     this.learnLanguage = learnLanguage
     val deckEntries = pickGameDeck(entries, Random(randomSeed()))
+    reportCards = deckEntries.map { it.answerSource.withAnswer("${it.word}\n${it.translation}") }
     isSessionActive = true
     dependencies.onRoundStarted()
     if (mode == XrLanguageTeacherVocabGameMode.TAP) {

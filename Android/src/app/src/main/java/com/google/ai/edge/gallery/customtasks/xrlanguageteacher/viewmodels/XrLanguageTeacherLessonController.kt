@@ -16,6 +16,7 @@
 
 package com.google.ai.edge.gallery.customtasks.xrlanguageteacher.viewmodels
 
+import com.google.ai.edge.gallery.common.reportSource
 import android.graphics.Bitmap
 import android.util.Log
 import androidx.lifecycle.viewModelScope
@@ -242,6 +243,7 @@ fun XrLanguageTeacherViewModel.runLessonTurn(
       overlayState = TeacherOverlayState.THINKING,
       capturedBitmap = initialBitmap,
       teacherDialogue = "",
+      teacherAnswerSource = model.reportSource(normalizedQuestion.orEmpty()),
       lastSpokenQuestion = normalizedQuestion ?: it.lastSpokenQuestion,
       errorMessage = null,
     )

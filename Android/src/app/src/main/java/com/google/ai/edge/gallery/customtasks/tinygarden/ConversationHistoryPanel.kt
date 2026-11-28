@@ -15,6 +15,10 @@
  */
 package com.google.ai.edge.gallery.customtasks.tinygarden
 
+import com.google.ai.edge.gallery.data.Model
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.ui.common.reportSelectionAction
+import com.google.ai.edge.gallery.ui.common.chat.answerReportAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +65,7 @@ import com.google.ai.edge.gallery.ui.theme.customColors
 fun ConversationHistoryPanel(
   task: Task,
   bottomPadding: Dp,
+  model: Model,
   viewModel: TinyGardenViewModel,
   onDismiss: () -> Unit,
 ) {
@@ -105,7 +110,8 @@ fun ConversationHistoryPanel(
     Column(
       modifier = Modifier.weight(1f).padding(horizontal = 16.dp).verticalScroll(state = listState)
     ) {
-      for (message in uiState.messages) {
+      for ((index, message) in uiState.messages.withIndex()) {
+        val onReport = answerReportAction(model, uiState.messages, index)
         var hAlign: Alignment.Horizontal = Alignment.End
         var backgroundColor: Color = MaterialTheme.customColors.userBubbleBgColor
         var hardCornerAtLeftOrRight = false
@@ -160,11 +166,12 @@ fun ConversationHistoryPanel(
                               hardCornerAtLeftOrRight = hardCornerAtLeftOrRight,
                             )
                           )
-                          .background(backgroundColor)
+                          .background(backgroundColor).reportSelectionAction(onReport)
                     ) {
                       MessageBodyText(message = message, inProgress = false)
                     }
                   }
+                  if (onReport != null) ReportButton(onReport)
                 }
                 else -> {}
               }

@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+import com.google.ai.edge.gallery.reporting.ReportConfiguration
 import java.security.KeyStore
 import java.security.cert.X509Certificate
 import java.util.Properties
@@ -133,6 +134,8 @@ fun releaseKeyIsDebugKey(): String? {
 }
 
 android {
+  sourceSets.getByName("main").java.srcDir(rootProject.file("buildSrc/src/main/java"))
+
   namespace = "com.google.ai.edge.gallery"
   compileSdk { this.version = release(37) { minorApiLevel = 0 } }
 
@@ -326,12 +329,24 @@ val releaseSigningTasks =
       "validateSigningRelease|installRelease|packageReleaseUniversalApk|" +
       "(makeApkFromBundleFor|extractApksFor|extractApksFromBundleFor)Release)$"
   )
+val checkReportConfiguration = tasks.register("checkReportConfiguration") {
+  description = "Check the Google Form URL and entry IDs required for release packaging."
+}
+val reportConfigurationFile = project.file(
+  "src/main/java/com/google/ai/edge/gallery/common/ReportFormConfig.kt"
+)
+val allowReportPlaceholder = providers.gradleProperty("modelshelf.report.allowPlaceholder")
 gradle.taskGraph.whenReady {
   val needsKey =
     allTasks.filter {
       it.path.startsWith("${project.path}:") &&
         releaseSigningTasks.matches(it.path.substringAfterLast(':'))
     }
+  if (needsKey.isNotEmpty() || hasTask(checkReportConfiguration.get())) {
+    ReportConfiguration.checkRelease(
+      reportConfigurationFile.readText(), allowReportPlaceholder.orNull == "true",
+    )
+  }
   if (needsKey.isNotEmpty() && releaseSigningInjected.isNotEmpty()) {
     throw GradleException(
       "The release build stops: Android Studio's signing properties are set " +

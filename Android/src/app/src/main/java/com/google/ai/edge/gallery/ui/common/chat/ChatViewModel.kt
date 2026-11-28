@@ -700,6 +700,7 @@ abstract class ChatViewModel(
         val newContent = processLlmResponse(response = "${lastMessage.content}${partialContent}")
         val newLastMessage =
           ChatMessageThinking(
+            answerSource = lastMessage.answerSource,
             content = newContent,
             inProgress = lastMessage.inProgress,
             side = lastMessage.side,
@@ -727,6 +728,7 @@ abstract class ChatViewModel(
         val newContent = processLlmResponse(response = "${lastMessage.content}${partialContent}")
         val newLastMessage =
           ChatMessageText(
+            answerSource = lastMessage.answerSource,
             content = newContent,
             side = lastMessage.side,
             latencyMs = latencyMs,

@@ -16,6 +16,10 @@
 
 package com.google.ai.edge.gallery.ui.llmsingleturn
 
+import com.google.ai.edge.gallery.ui.common.ReportButton
+import com.google.ai.edge.gallery.common.withAnswer
+import com.google.ai.edge.gallery.ui.common.reportAction
+import com.google.ai.edge.gallery.ui.common.reportSelectionAction
 import android.content.ClipData
 import android.util.Log
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -120,8 +124,8 @@ fun ResponsePanel(
   HorizontalPager(state = pagerState, userScrollEnabled = false) { pageIndex ->
     val curPageModel = task.models[pageIndex]
 
-    val response =
-      uiState.responsesByModel[curPageModel.name]?.get(selectedPromptTemplateType.name) ?: ""
+    val result = uiState.responsesByModel[curPageModel.name]?.get(selectedPromptTemplateType.name)
+    val response = result?.text.orEmpty()
 
     if (initializing) {
       Box(
@@ -147,6 +151,7 @@ fun ResponsePanel(
       }
       // Response markdown.
       else {
+        val onReport = reportAction { requireNotNull(result).source.withAnswer(response) }
         // Stores if the list is at the scrollable area's bottom.
         //
         // It will only be updated when the state holds for at least 500ms to improve user
@@ -169,7 +174,7 @@ fun ResponsePanel(
         Column(modifier = modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp)) {
           if (selectedOptionIndex == 0) {
             Box(contentAlignment = Alignment.BottomEnd, modifier = Modifier.weight(1f)) {
-              Column(modifier = Modifier.fillMaxSize().verticalScroll(responseScrollState)) {
+              Column(modifier = Modifier.fillMaxSize().reportSelectionAction(onReport).verticalScroll(responseScrollState)) {
                 BufferedFadingMarkdownText(
                   text = response,
                   inProgress = uiState.inProgress,
@@ -182,26 +187,29 @@ fun ResponsePanel(
                     },
                 )
               }
-              // Copy button.
-              IconButton(
-                onClick = {
-                  scope.launch {
-                    val clipData = ClipData.newPlainText("response", response)
-                    val clipEntry = ClipEntry(clipData = clipData)
-                    clipboard.setClipEntry(clipEntry = clipEntry)
-                  }
-                },
-                colors =
-                  IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.primary,
-                  ),
-              ) {
-                Icon(
-                  Icons.Outlined.ContentCopy,
-                  contentDescription = stringResource(R.string.cd_copy_to_clipboard_icon),
-                  modifier = Modifier.size(20.dp),
-                )
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                ReportButton(onReport)
+                // Copy button.
+                IconButton(
+                  onClick = {
+                    scope.launch {
+                      val clipData = ClipData.newPlainText("response", response)
+                      val clipEntry = ClipEntry(clipData = clipData)
+                      clipboard.setClipEntry(clipEntry = clipEntry)
+                    }
+                  },
+                  colors =
+                    IconButtonDefaults.iconButtonColors(
+                      containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                      contentColor = MaterialTheme.colorScheme.primary,
+                    ),
+                ) {
+                  Icon(
+                    Icons.Outlined.ContentCopy,
+                    contentDescription = stringResource(R.string.cd_copy_to_clipboard_icon),
+                    modifier = Modifier.size(20.dp),
+                  )
+                }
               }
 
               // "Scroll to bottom" button, only shown when the list is not at the bottom.

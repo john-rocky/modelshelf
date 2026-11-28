@@ -66,6 +66,7 @@ message ChatMessageProto {
   string file_size_string = 14;
   // Path to the local copy of the attached file if this is a file message.
   string file_path = 15;
+  AnswerSource answer_source = 16;
 }
 
 // Represents an audio recording associated with a chat session message.
