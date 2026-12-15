@@ -21,7 +21,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStoreFile
-import com.google.ai.edge.gallery.customtasks.common.CustomTask
 import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.models.DictionarySerializer
 import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.models.XrLanguageTeacherDictionary
 import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.services.MediaPipeXrLanguageTeacherStickerMaker
@@ -32,20 +31,14 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import dagger.multibindings.IntoSet
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 internal object XrLanguageTeacherTaskModule {
-  @Provides
-  @IntoSet
-  fun provideXrLanguageTeacherTask(
-    @ApplicationContext context: Context,
-    @XrLanguageTeacherDictionary dictionaryDataStore: DataStore<Dictionary>,
-  ): CustomTask {
-    return XrLanguageTeacherTask(context, dictionaryDataStore)
-  }
+  // Model Shelf does not add XR Language Teacher to the task set: the task drives AI glasses, and
+  // this build declares no glasses (projected XR) support. The home screen falls back to its
+  // layout without the task.
 
   /**
    * Provides a new MediaPipe sticker maker for each AR Language Teacher ViewModel, which releases

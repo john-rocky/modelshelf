@@ -157,17 +157,11 @@
             </intent-filter>
         </receiver>
 
-        <!-- Activity launched onto the glasses' projected display to receive touchpad gestures for
-             XR Language Teacher. -->
+        <!-- Model Shelf declares no glasses (projected XR) support: the entries the
+             androidx.xr.projected library adds are taken out of the merged manifest. -->
         <activity
-            android:name="com.google.ai.edge.gallery.customtasks.xrlanguageteacher.xr.GlassesTapActivity"
-            android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:requiredDisplayCategory="android.hardware.display.category.XR_PROJECTED"
-            android:taskAffinity="${applicationId}.glasses"
-            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+            android:name="androidx.xr.projected.TrampolineRequestPermissionsOnHostActivity"
+            tools:node="remove" />
         <uses-native-library android:name="libvndksupport.so" android:required="false"/>
         <uses-native-library android:name="libOpenCL.so" android:required="false"/>
         <uses-native-library android:name="libcdsprpc.so" android:required="false" />
@@ -176,12 +170,17 @@
         <uses-native-library android:name="libedgetpu_client.google.so" android:required="false"/>
     </application>
 
-    <!-- Text-to-speech engines and the XR glasses service used by speech and XR Language Teacher. -->
+    <!-- Text-to-speech engines used by speech. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
         <package android:name="com.google.android.tts" />
-        <package android:name="com.google.android.glasses.core" />
+        <intent tools:node="remove">
+            <action android:name="androidx.xr.projected.ACTION_ENGAGEMENT_BIND" />
+        </intent>
+        <intent tools:node="remove">
+            <action android:name="androidx.xr.projected.ACTION_BIND" />
+        </intent>
     </queries>
 </manifest>
