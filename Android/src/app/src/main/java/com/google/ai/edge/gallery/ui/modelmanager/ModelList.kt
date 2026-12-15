@@ -153,7 +153,8 @@ fun ModelList(
   val shelfFolded = shelfModels.filter { it.name in liveListState.foldedNames }
   val shelfGated =
     if (task.id == BuiltInTaskId.LLM_CHAT) liveListState.gatedRepos else emptyList()
-  var shelfFoldedOpen by rememberSaveable { mutableStateOf(false) }
+  // With no phone-checked file the main shelf is empty, so the rest is shown open instead of behind a closed title.
+  var shelfFoldedOpen by rememberSaveable(shelfMain.isEmpty()) { mutableStateOf(shelfMain.isEmpty()) }
   var shelfGatedOpen by rememberSaveable { mutableStateOf(false) }
   val showShelfSection =
     shelfModels.isNotEmpty() ||
