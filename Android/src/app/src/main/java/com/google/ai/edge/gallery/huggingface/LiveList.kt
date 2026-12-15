@@ -569,8 +569,8 @@ class LiveListClient(private val cacheDir: File) {
               maxTokens = maxTokens,
             ),
           taskTypes = listOf(BuiltInTaskId.LLM_CHAT, BuiltInTaskId.LLM_PROMPT_LAB),
-          llmSupportImage = vision,
-          llmSupportAudio = audio,
+          llmSupportImage = vision && hasSection(v, variantList.isNotEmpty(), "vision"),
+          llmSupportAudio = audio && hasSection(v, variantList.isNotEmpty(), "audio"),
           capabilities = if (thinking) listOf(ModelCapability.LLM_THINKING) else null,
           url = "$HF_BASE_URL/${repo.id}/resolve/${repo.sha}/$file?download=true",
           learnMoreUrl = "https://huggingface.co/${repo.id}",
@@ -642,6 +642,21 @@ class LiveListClient(private val cacheDir: File) {
    * about other phones: `default_backend`, not the first row. `device_class` is text for people
    * and is not read.
    */
+  /**
+   * Whether a file holds a section whose model type contains [kind] ("vision", "audio"). A repo's
+   * `capabilities` are declared for the whole model, while some of its files are the text decoder
+   * alone; opening such a file with images on fails ("tf_lite_vision_encoder not found in the
+   * model"). A variant that lists its sections must list such a section. A file the manifest's
+   * variants do not name is opened as text only. A variant without a section list, or a repo with
+   * no variants at all, keeps the model-level value.
+   */
+  private fun hasSection(variant: JsonObject?, anyVariants: Boolean, kind: String): Boolean {
+    if (variant == null) return !anyVariants
+    val sections = variant.arr("sections")?.objects() ?: return true
+    if (sections.isEmpty()) return true
+    return sections.any { it.str("model_type")?.contains(kind) == true }
+  }
+
   private fun acceleratorOrder(variant: JsonObject?): Pair<List<String>, String> {
     val known = setOf("cpu", "gpu", "npu")
     val androidRows =
