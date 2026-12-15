@@ -10,9 +10,9 @@ class BuildSettingsTest {
   @Test fun packagedAbisMatchTheLiteRtLmRuntime() {
     assertEquals("arm64-v8a,x86_64", System.getProperty("modelshelf.packagedAbis"))
   }
-  @Test fun appReportsTheV53Version() {
-    assertEquals(53, BuildConfig.VERSION_CODE)
-    assertEquals("1.0.23.1", BuildConfig.VERSION_NAME)
+  @Test fun appReportsTheV54Version() {
+    assertEquals(54, BuildConfig.VERSION_CODE)
+    assertEquals("1.0.23.2", BuildConfig.VERSION_NAME)
   }
 
   @Test fun googleModelAllowlistUsesTheUpstreamBaseVersion() {
